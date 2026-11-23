@@ -1,8 +1,12 @@
 
-"""Pre-Flower sanity checks.
+"""Pre-Flower sanity checks (legacy script; needs PyTorch).
 
-Run from project root:
+Run from the project root:
     python smoke_test_fl.py
+
+Notebook 06 executes this file and expects the line "All smoke tests passed";
+keep that message unchanged. The maintained pytest version of these checks is
+tests/integration/test_flower_application.py.
 """
 
 import numpy as np

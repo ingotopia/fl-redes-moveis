@@ -1,8 +1,15 @@
-"""Surgical, repeatable integration with the existing Flower project.
+"""Legacy one-off installer of the Experiment 10 generator switch (already applied).
 
-Run at the fl-redes-moveis root: python instalar_experimento_10.py
-Backups are saved under results/flower_nonlinear/backup before modifications.
-Does not touch client_app.py or server_app.py.
+Kept only because notebook 10 checks that this file exists and runs it. On the
+current project it is an idempotent no-op: ``task.py`` already contains the
+marker ``EXPERIMENTO 10: generator selection`` (the historical Portuguese
+marker must not be changed, otherwise the patch would be inserted twice) and
+``pyproject.toml`` already defines ``data-generator`` and ``nonlinear-gamma``.
+
+Original behaviour: surgical, repeatable integration with the Flower project.
+Run at the project root: ``python instalar_experimento_10.py``. Backups were
+saved under results/flower_nonlinear/backup before modifications.
+It never touches client_app.py or server_app.py.
 """
 from __future__ import annotations
 
@@ -18,12 +25,12 @@ TASK = PROJECT_ROOT / "pytorchexample" / "task.py"
 TOML = PROJECT_ROOT / "pyproject.toml"
 MODULE = PROJECT_ROOT / "pytorchexample" / "data" / "nonlinear_experiment.py"
 if not (TASK.is_file() and TOML.is_file() and MODULE.is_file()):
-    raise FileNotFoundError("Execute a partir do projeto fl-redes-moveis com task.py, pyproject.toml e nonlinear_experiment.py presentes")
+    raise FileNotFoundError("Run from the fl-redes-moveis root with task.py, pyproject.toml and nonlinear_experiment.py present.")
 
 with TOML.open('rb') as f:
     config = tomllib.load(f)
 if not isinstance(config.get('tool',{}).get('flwr',{}).get('app',{}).get('config'),dict):
-    raise KeyError('Faltou [tool.flwr.app.config] no pyproject.toml')
+    raise KeyError('pyproject.toml lacks the [tool.flwr.app.config] section.')
 
 original_task = TASK.read_text(encoding='utf-8')
 original_toml = TOML.read_text(encoding='utf-8')
@@ -86,7 +93,7 @@ if new_task != original_task or new_toml != original_toml:
     shutil.copy2(TOML, backups / 'pyproject.toml')
     TASK.write_text(new_task, encoding='utf-8')
     TOML.write_text(new_toml, encoding='utf-8')
-    print('Integração instalada. Backups:', backups)
+    print('Integration installed. Backups:', backups)
 else:
-    print('Integração já instalada; nenhum arquivo alterado.')
-print('Arquivos preservados: client_app.py, server_app.py e implementação de modelos.')
+    print('Integration already installed; no file was changed.')
+print('Files preserved: client_app.py, server_app.py and the model implementations.')
