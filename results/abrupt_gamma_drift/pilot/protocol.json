@@ -1,0 +1,35 @@
+{
+  "experiment": "15a_abrupt_gamma_drift_frozen",
+  "mode": "pilot",
+  "seeds": [
+    42
+  ],
+  "stations": [
+    "BS1",
+    "BS2",
+    "BS3"
+  ],
+  "users_per_station": 3,
+  "train_end_tti": 3500,
+  "validation_end_tti": 4250,
+  "jump_target_tti": 3876,
+  "gamma_before": 0.0,
+  "gamma_after": 1.0,
+  "pre_change_validation_targets": 375,
+  "post_change_validation_targets": 375,
+  "window_ttis": 150,
+  "flower_training_performed": false,
+  "adaptive_fl_implemented": false,
+  "flower_initial_checkpoint_source": "Experiment 13; gamma=0; 30 rounds",
+  "ingarch": "training-only frozen gamma=0 conditional MLE",
+  "oracle": "non-operational true Poisson intensity",
+  "stationary_control": "matched original gamma=0 generator; identical pre-change realisation",
+  "test_targets_accessed": false,
+  "known_limitations": [
+    "synthetic observation-driven model",
+    "five seeds at most",
+    "gamma alters distributional properties besides nonlinearity",
+    "different realisations after divergence",
+    "frozen models only; no inference on online adaptation"
+  ]
+}

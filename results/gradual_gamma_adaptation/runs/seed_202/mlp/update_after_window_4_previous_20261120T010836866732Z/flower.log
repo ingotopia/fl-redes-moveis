@@ -1,0 +1,49 @@
+
+Flower configuration not found. Created default configuration at /tmp/flwr-diagnostic/config.toml
+
+Starting local SuperLink on 127.0.0.1:39191...
+Using SuperLink: local (127.0.0.1:39191)
+Successfully started run 5791384076839008830
+[92mINFO [0m:      Starting logstream for run_id `5791384076839008830`
+[92mINFO [0m:      Starting Flower Simulation
+[93mWARNING [0m:   Since flwr 1.32, default simulated SuperNodes changed from 10 to 2.
+[92mINFO [0m:      Federation `@none/default` (3 simulated SuperNodes)
+[92mINFO [0m:      To change federation size, use the following command:
+[92mINFO [0m:      	flwr federation simulation-config @none/default <superlink> --num-supernodes <N>
+Successfully installed fl-redes-moveis to /tmp/flwr-diagnostic/apps/pesquisa.fl-redes-moveis.0.1.0.5628f2c5.
+[93mWARNING [0m:   Skipping `flwr` dependency from app requirements to avoid replacing the running Flower installation.
+[92mINFO [0m:      Created env for run in: /tmp/flwr-diagnostic/runtime-envs/5791384076839008830
+[92mINFO [0m:      Installing application dependencies...
+[92mINFO [0m:      uv sync took 3439.2 seconds.
+[91mERROR [0m:     Simulation raised an exception
+Traceback (most recent call last):
+  File "/home/ingo/fl-redes-moveis/.venv/lib/python3.11/site-packages/flwr/simulation/app.py", line 278, in run_simulation_process
+    runtime_env_dir = install_app_dependencies(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ingo/fl-redes-moveis/.venv/lib/python3.11/site-packages/flwr/supercore/superexec/dependency_installer.py", line 158, in install_app_dependencies
+    raise RuntimeDependencyInstallationError(f"uv sync failed: {sync_error}")
+flwr.supercore.superexec.dependency_installer.RuntimeDependencyInstallationError: uv sync failed: exit code 2:  [36m[1mDownloaded[0m[39m nvidia-nvjitlink
+ [36m[1mDownloaded[0m[39m nvidia-cuda-nvrtc
+ [36m[1mDownloaded[0m[39m ray
+ [36m[1mDownloaded[0m[39m nvidia-nvshmem-cu13
+ [36m[1mDownloaded[0m[39m nvidia-cusparse
+ [36m[1mDownloaded[0m[39m nvidia-cusparselt-cu13
+ [36m[1mDownloaded[0m[39m nvidia-nccl-cu13
+ [36m[1mDownloaded[0m[39m nvidia-cufft
+ [36m[1mDownloaded[0m[39m nvidia-cusolver
+ [36m[1mDownloaded[0m[39m triton
+ [36m[1mDownloaded[0m[39m nvidia-cublas
+ [36m[1mDownloaded[0m[39m nvidia-cudnn-cu13
+ [36m[1mDownloaded[0m[39m torch
+[2mPrepared [1m92 packages[0m [2min 56m 35s[0m[0m
+[1m[33mwarning[39m[0m[1m:[0m [1mFailed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.[0m
+[1m[31merror[39m[0m[1m:[0m Failed to install: nvidia_cuda_cccl-13.3.5.0.6-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (nvidia-cuda-cccl==13.3.5.0.6)
+  [1m[31mcause[39m[0m[1m:[0m Failed to copy to `/tmp/flwr-diagnostic/runtime-envs/5791384076839008830/lib/python3.11/site-packages/nvidia/cu13/include/cccl/cuda/std/__memory/uses_allocator.h`
+  [1m[31mcause[39m[0m[1m:[0m failed to copy file from /home/ingo/.cache/uv/archive-v0/B8DVGexYy3qb7F_d/nvidia/cu13/include/cccl/cuda/std/__memory/uses_allocator.h to /tmp/flwr-diagnostic/runtime-envs/5791384076839008830/lib/python3.11/site-packages/nvidia/cu13/include/cccl/cuda/std/__memory/.tmpiNn0A0: No space left on device (os error 28)
+[91mERROR [0m:     Exit Code: 608
+
+Runtime installation of app dependencies failed. Check the logs for details.
+
+For more information, visit: <https://flower.ai/docs/framework/1.40/en/ref-exit-codes/608.html>

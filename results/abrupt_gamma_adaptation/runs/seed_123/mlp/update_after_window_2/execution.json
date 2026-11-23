@@ -1,0 +1,36 @@
+{
+  "status": "success",
+  "signature": {
+    "app_digest": "edcc0e85ecf8608f767fa8136fb1098f4a73ab3ef7b3273ce5ed541172afbb4c",
+    "seed": 123,
+    "model": "mlp",
+    "window": 2,
+    "initial_sha256": "7fd258674c35cc0efa024e9ea8bc824215fedd02d84c35ce2a8e6bb401df1755",
+    "local_data_sha256": {
+      "BS1": "0fe44e6ce207f1ad198a60440049fbdaf4682c393a70b0459910943993f98131",
+      "BS2": "f24a39ac00d194aa18a6b4b4e723fc93b3a07abe2303427c5379fe89e967f5d5",
+      "BS3": "40d4f8d74964a40eb550fe3e01dd4145895ec1e1f30638f1d93222227de639e9"
+    },
+    "rounds": 5,
+    "local_epochs": 3,
+    "learning_rate": 0.001,
+    "weighting": "num-examples",
+    "three_supernodes": true,
+    "window_samples_per_bs": 450
+  },
+  "command": [
+    "/home/ingo/fl-redes-moveis/.venv/bin/flwr",
+    "run",
+    ".",
+    "local",
+    "--federation-config",
+    "num-supernodes=3 client-resources-num-cpus=1",
+    "--run-config",
+    "model=\"mlp\" num-server-rounds=5 local-epochs=3 learning-rate=0.001 phase15b-seed=123 phase15b-window=2 phase15b-data-root=\"/home/ingo/fl-redes-moveis/results/abrupt_gamma_adaptation/local_window_data\" phase15b-initial-checkpoint=\"/home/ingo/fl-redes-moveis/results/abrupt_gamma_adaptation/runs/seed_123/mlp/update_after_window_1/global_model.npz\" phase15b-output-checkpoint=\"/home/ingo/fl-redes-moveis/results/abrupt_gamma_adaptation/runs/seed_123/mlp/update_after_window_2/global_model.npz\"",
+    "--stream"
+  ],
+  "started_utc": "2026-11-20T02:49:53.700229+00:00",
+  "finished_utc": "2026-11-20T02:50:18.276091+00:00",
+  "exit_code": 0,
+  "output_sha256": "e455258a1f3edfe8b021f26dd4e7d2f22ac61c40a373e5b418bec628c48fc36c"
+}

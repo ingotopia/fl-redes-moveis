@@ -1,0 +1,37 @@
+{
+  "model": "MLP",
+  "configuration": {
+    "window_size": 5,
+    "hidden_sizes": [
+      64,
+      32
+    ],
+    "input_scale": 20.0,
+    "l2": 0.0,
+    "seed": 42,
+    "max_parameters": 100000
+  },
+  "dataset_seed": 42,
+  "base_stations": [
+    "BS1",
+    "BS2",
+    "BS3"
+  ],
+  "federated_rounds": 30,
+  "local_epochs": 5,
+  "batch_size": 128,
+  "learning_rate": 0.001,
+  "gradient_clip": 10.0,
+  "aggregation": "sample-weighted FedAvg",
+  "parameter_names": [
+    "0.weight",
+    "0.bias",
+    "2.weight",
+    "2.bias",
+    "4.weight",
+    "4.bias"
+  ],
+  "evaluation_split": "validation",
+  "flower_used": false,
+  "status": "exploratory"
+}

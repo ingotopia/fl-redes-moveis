@@ -1,0 +1,29 @@
+{
+  "status": "success",
+  "scenario": "nonlinear",
+  "model": "mlp",
+  "seed": 123,
+  "gamma": 0.1,
+  "rounds": 30,
+  "local_epochs": 3,
+  "train_seed": 42,
+  "model_seed": 42,
+  "protocol_digest": "966e3bd81b73eb9761180746f336edb04eeced65619501d24ad9629bdb591862",
+  "flower_version": "1.40.0",
+  "command": [
+    "c:\\Users\\m3igu\\.venv-fl-redes\\Scripts\\flwr.exe",
+    "run",
+    ".",
+    "local",
+    "--federation-config",
+    "num-supernodes=3 client-resources-num-cpus=1",
+    "--run-config",
+    "model=\"mlp\" num-server-rounds=30 local-epochs=3 learning-rate=0.001 dataset-seed=123 train-seed=42 model-seed=42 data-generator=\"nonlinear\" nonlinear-gamma=0.1",
+    "--stream"
+  ],
+  "evaluation": "validation_only",
+  "test_used": false,
+  "generated_utc": "2026-11-17T01:40:43.559825+00:00",
+  "exit_code": 0,
+  "final_mae": 1.6108148148148147
+}

@@ -1,0 +1,550 @@
+Using SuperLink: local-in-memory (127.0.0.1:39091)
+Successfully started run 2702176584790760556
+[92mINFO [0m:      Starting logstream for run_id `2702176584790760556`
+[92mINFO [0m:      Starting Flower Simulation
+[93mWARNING [0m:   Since flwr 1.32, default simulated SuperNodes changed from 10 to 2.
+[92mINFO [0m:      Federation `@none/default` (3 simulated SuperNodes)
+[92mINFO [0m:      To change federation size, use the following command:
+[92mINFO [0m:      	flwr federation simulation-config @none/default <superlink> --num-supernodes <N>
+[32m[1mSuccessfully installed fl-redes-moveis to C:\Users\m3igu\.flwr\apps\pesquisa.fl-redes-moveis.0.1.0.8b2c75c5.[0m
+[93mWARNING [0m:   Skipping `flwr` dependency from app requirements to avoid replacing the running Flower installation.
+[92mINFO [0m:      Created env for run in: C:\Users\m3igu\.flwr\runtime-envs\2702176584790760556
+[92mINFO [0m:      Installing application dependencies...
+[92mINFO [0m:      uv sync took 7.9 seconds.
+[92mINFO [0m:      Installed: [alembic==1.20.1, annotated-doc==0.0.5, annotated-types==0.8.0, anyio==4.15.1, attrs==26.1.0, certifi==2026.10.23, cffi==2.1.1, charset-normalizer==3.5.2, click==8.5.0, cloudpickle==3.1.2, colorama==0.4.6, cryptography==50.0.2, fastapi==0.138.2, filelock==4.2.4, fsspec==2026.9.0, greenlet==3.5.6, grpcio-health-checking==1.81.1, grpcio==1.85.0, h11==0.16.0, httpcore==1.0.9, httptools==0.9.0, httpx==0.28.1, idna==3.20, iterators==0.0.2, jinja2==3.1.6, joblib==1.6.0, jsonschema-specifications==2025.9.1, jsonschema==4.26.0, mako==1.4.3, markdown-it-py==4.2.0, markupsafe==3.0.4, mdurl==0.1.2, mpmath==1.3.0, msgpack==1.2.4, narwhals==2.28.0, networkx==3.6.1, numpy==2.4.6, packaging==25.0, pathspec==1.1.1, prompt-toolkit==3.0.53, protobuf==6.33.6, pycparser==3.12, pycryptodome==3.24.1, pydantic-core==2.50.1, pydantic==2.14.1, pygments==2.21.0, python-dotenv==1.2.4, pyyaml==6.0.3, ray==2.55.1, referencing==0.37.0, requests==2.34.2, rich==14.3.4, rpds-py==2026.9.1, scikit-learn==1.9.1, scipy==1.17.1, setuptools==84.2.1, shellingham==1.5.4, sqlalchemy==2.1.6, starlette==1.3.1, sympy==1.14.0, threadpoolctl==3.7.0, tomli-w==1.2.0, tomli==2.5.0, torch==2.15.0, typer==0.20.1, typing-extensions==4.16.0, typing-inspection==0.4.4, urllib3==2.8.0, uv==0.12.24, uvicorn==0.49.0, watchfiles==1.3.0, wcwidth==0.9.4, websockets==17.3]
+[92mINFO [0m:      App dependencies installed successfully via uv sync.
+[SERVER] model=ridge, rounds=30, clients=3, evaluation=validation only
+[92mINFO [0m:      Starting FedAvg strategy:
+[92mINFO [0m:      	├── Number of rounds: 30
+[92mINFO [0m:      	├── ArrayRecord (0.00 MB)
+[92mINFO [0m:      	├── ConfigRecord (train): {'local-epochs': 3, 'learning-rate': 0.01}
+[92mINFO [0m:      	├── ConfigRecord (evaluate): (empty!)
+[92mINFO [0m:      	├──> Sampling:
+[92mINFO [0m:      	│	├──Fraction: train (1.00) | evaluate ( 1.00)
+[92mINFO [0m:      	│	├──Minimum nodes: train (3) | evaluate (3)
+[92mINFO [0m:      	│	└──Minimum available nodes: 3
+[92mINFO [0m:      	└──> Keys in records:
+[92mINFO [0m:      		├── Weighted by: 'num-examples'
+[92mINFO [0m:      		├── ArrayRecord key: 'arrays'
+[92mINFO [0m:      		└── ConfigRecord key: 'config'
+[92mINFO [0m:      
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 1/30]
+[92mINFO [0m:      configure_train: Sampled 3 nodes (out of 3)
+C:\Users\m3igu\.flwr\runtime-envs\2702176584790760556\Lib\site-packages\ray\_private\worker.py:2051: FutureWarning: Tip: In future versions of Ray, Ray will no longer override accelerator visible devices env var if num_gpus=0 or num_gpus=None (default). To enable this behavior and turn off this error message, set RAY_ACCEL_ENV_VAR_OVERRIDE_ON_ZERO=0
+  warnings.warn(
+[33m(raylet)[0m Stack (most recent call first):
+[33m(raylet)[0m   File "C:\Users\m3igu\.flwr\runtime-envs\2702176584790760556\Lib\site-packages\ray\_private\worker.py", line 628 in job_logging_config
+[33m(raylet)[0m   File "C:\Users\m3igu\.flwr\runtime-envs\2702176584790760556\Lib\site-packages\ray\_private\worker.py", line 2801 in disconnect
+[33m(raylet)[0m   File "C:\Users\m3igu\.flwr\runtime-envs\2702176584790760556\Lib\site-packages\ray\_private\worker.py", line 2132 in shutdown
+[33m(raylet)[0m   File "C:\Users\m3igu\.flwr\runtime-envs\2702176584790760556\Lib\site-packages\ray\_private\worker.py", line 1143 in wrapper
+[36m(ClientAppActor pid=18536)[0m [TRAIN] BS2: n=10485 epochs=3 mse=4.67488 duration=0.02s
+[92mINFO [0m:      aggregate_train: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train-mse': 4.6657685762795795, 'train-objective': 2.3356628968154354, 'train-seconds': 0.012385799995778749}
+[92mINFO [0m:      configure_evaluate: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_evaluate: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'mae-integer': 2.3537777777777777, 'mse-integer': 9.420148148148149, 'mae-continuous': 2.3332691775871934, 'mse-continuous': 9.185131170109038, 'bias-continuous': -0.44816334163661686}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 2/30]
+[92mINFO [0m:      configure_train: Sampled 3 nodes (out of 3)
+[36m(ClientAppActor pid=568)[0m [VALIDATION] BS1: n=2250 mae=2.12444 bias=1.91671
+[92mINFO [0m:      aggregate_train: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train-mse': 4.58761017843973, 'train-objective': 2.297299709052367, 'train-seconds': 0.015591999991253639}
+[92mINFO [0m:      configure_evaluate: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_evaluate: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'mae-integer': 2.2318518518518515, 'mse-integer': 8.180888888888889, 'mae-continuous': 2.234984598726229, 'mse-continuous': 8.073874959744675, 'bias-continuous': -0.1064825884816174}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 3/30]
+[92mINFO [0m:      configure_train: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_train: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train-mse': 4.5025340537206375, 'train-objective': 2.256044129044959, 'train-seconds': 0.009628600004361942}
+[92mINFO [0m:      configure_evaluate: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_evaluate: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'mae-integer': 2.179111111111111, 'mse-integer': 7.733481481481482, 'mae-continuous': 2.14533520665987, 'mse-continuous': 7.447252960183161, 'bias-continuous': -0.07167561425085534}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 4/30]
+[92mINFO [0m:      configure_train: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_train: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train-mse': 4.431787283849461, 'train-objective': 2.2220331158831206, 'train-seconds': 0.010429633335055161}
+[92mINFO [0m:      configure_evaluate: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_evaluate: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'mae-integer': 2.0859259259259257, 'mse-integer': 7.182518518518519, 'mae-continuous': 2.0673237558827817, 'mse-continuous': 6.947720755462304, 'bias-continuous': -0.06158314380915755}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 5/30]
+[92mINFO [0m:      configure_train: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_train: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train-mse': 4.375942366478506, 'train-objective': 2.195496962170362, 'train-seconds': 0.010004966665292159}
+[92mINFO [0m:      configure_evaluate: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_evaluate: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'mae-integer': 1.9702222222222223, 'mse-integer': 6.542666666666667, 'mae-continuous': 2.0000410930314247, 'mse-continuous': 6.538384369781758, 'bias-continuous': -0.05702171307893097}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 6/30]
+[92mINFO [0m:      configure_train: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_train: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train-mse': 4.333675817144673, 'train-objective': 2.175725709439332, 'train-seconds': 0.012211700008871654}
+[92mINFO [0m:      configure_evaluate: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_evaluate: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'mae-integer': 1.9034074074074072, 'mse-integer': 6.180148148148148, 'mae-continuous': 1.9417993059880383, 'mse-continuous': 6.203580355805681, 'bias-continuous': -0.05618599338726882}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 7/30]
+[92mINFO [0m:      configure_train: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_train: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train-mse': 4.300125232091634, 'train-objective': 2.160293027869055, 'train-seconds': 0.00980260000991014}
+[92mINFO [0m:      configure_evaluate: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_evaluate: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'mae-integer': 1.8585185185185182, 'mse-integer': 5.929037037037037, 'mae-continuous': 1.8916500143932677, 'mse-continuous': 5.9239048100484535, 'bias-continuous': -0.05221279227088779}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 8/30]
+[92mINFO [0m:      configure_train: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_train: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train-mse': 4.274985673640147, 'train-objective': 2.1489970410397135, 'train-seconds': 0.0133479000069201}
+[92mINFO [0m:      configure_evaluate: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_evaluate: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'mae-integer': 1.8244444444444445, 'mse-integer': 5.732888888888889, 'mae-continuous': 1.848203961124373, 'mse-continuous': 5.69485785679532, 'bias-continuous': -0.05330721678159267}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 9/30]
+[92mINFO [0m:      configure_train: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_train: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train-mse': 4.255235668776408, 'train-objective': 2.140354359189897, 'train-seconds': 0.011011866668316845}
+[92mINFO [0m:      configure_evaluate: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_evaluate: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'mae-integer': 1.8007407407407405, 'mse-integer': 5.566962962962963, 'mae-continuous': 1.8119171626618509, 'mse-continuous': 5.501095345852088, 'bias-continuous': -0.04837342530628372}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 10/30]
+[92mINFO [0m:      configure_train: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_train: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train-mse': 4.240627798135074, 'train-objective': 2.134203047679488, 'train-seconds': 0.01190189998790932}
+[92mINFO [0m:      configure_evaluate: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_evaluate: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'mae-integer': 1.7805925925925923, 'mse-integer': 5.438962962962963, 'mae-continuous': 1.780770819459135, 'mse-continuous': 5.3410521775241495, 'bias-continuous': -0.047988360140659714}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 11/30]
+[92mINFO [0m:      configure_train: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_train: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train-mse': 4.22917591135446, 'train-objective': 2.1295608565795385, 'train-seconds': 0.01241866667017651}
+[92mINFO [0m:      configure_evaluate: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_evaluate: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'mae-integer': 1.764148148148148, 'mse-integer': 5.343407407407407, 'mae-continuous': 1.754001020024367, 'mse-continuous': 5.20691926483582, 'bias-continuous': -0.04807725900064466}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 12/30]
+[92mINFO [0m:      configure_train: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_train: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train-mse': 4.2206212292040135, 'train-objective': 2.12629895703295, 'train-seconds': 0.011551966657862067}
+[92mINFO [0m:      configure_evaluate: Sampled 3 nodes (out of 3)
+[36m(ClientAppActor pid=568)[0m [TRAIN] BS1: n=10485 epochs=3 mse=1.10796 duration=0.01s[32m [repeated 33x across cluster] (Ray deduplicates logs by default. Set RAY_DEDUP_LOGS=0 to disable log deduplication, or see https://docs.ray.io/en/master/ray-observability/user-guides/configure-logging.html#log-deduplication for more options.)[0m
+[36m(ClientAppActor pid=568)[0m [VALIDATION] BS1: n=2250 mae=1.32044 bias=1.10145[32m [repeated 33x across cluster][0m
+[92mINFO [0m:      aggregate_evaluate: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'mae-integer': 1.732148148148148, 'mse-integer': 5.223111111111111, 'mae-continuous': 1.7311303729216014, 'mse-continuous': 5.093660855833803, 'bias-continuous': -0.04640845160695484}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 13/30]
+[92mINFO [0m:      configure_train: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_train: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train-mse': 4.213853120794403, 'train-objective': 2.1238717380662697, 'train-seconds': 0.010452499991515651}
+[92mINFO [0m:      configure_evaluate: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_evaluate: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'mae-integer': 1.718962962962963, 'mse-integer': 5.149777777777778, 'mae-continuous': 1.7116027022319804, 'mse-continuous': 4.996871107410691, 'bias-continuous': -0.042653244603447604}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 14/30]
+[92mINFO [0m:      configure_train: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_train: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train-mse': 4.2088116611456, 'train-objective': 2.1222251731403743, 'train-seconds': 0.009453199997854728}
+[92mINFO [0m:      configure_evaluate: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_evaluate: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'mae-integer': 1.6885925925925926, 'mse-integer': 5.036148148148148, 'mae-continuous': 1.69444941159046, 'mse-continuous': 4.91642122575564, 'bias-continuous': -0.04304106940015915}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 15/30]
+[92mINFO [0m:      configure_train: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_train: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train-mse': 4.204958592798846, 'train-objective': 2.1211114294964, 'train-seconds': 0.0110424000013154}
+[92mINFO [0m:      configure_evaluate: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_evaluate: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'mae-integer': 1.6722962962962962, 'mse-integer': 4.957925925925926, 'mae-continuous': 1.6797329842832234, 'mse-continuous': 4.847754072301145, 'bias-continuous': -0.042873386273379166}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 16/30]
+[92mINFO [0m:      configure_train: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_train: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train-mse': 4.201909210729487, 'train-objective': 2.1203431840366895, 'train-seconds': 0.01058463334144714}
+[92mINFO [0m:      configure_evaluate: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_evaluate: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'mae-integer': 1.6512592592592592, 'mse-integer': 4.8693333333333335, 'mae-continuous': 1.6670748166346152, 'mse-continuous': 4.788704726337139, 'bias-continuous': -0.041385857292668526}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 17/30]
+[92mINFO [0m:      configure_train: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_train: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train-mse': 4.199620121264081, 'train-objective': 2.119892212641155, 'train-seconds': 0.012610500009031966}
+[92mINFO [0m:      configure_evaluate: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_evaluate: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'mae-integer': 1.6426666666666665, 'mse-integer': 4.819851851851852, 'mae-continuous': 1.6557192120889517, 'mse-continuous': 4.73874127847996, 'bias-continuous': -0.04279267940437487}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 18/30]
+[92mINFO [0m:      configure_train: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_train: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train-mse': 4.197500838303935, 'train-objective': 2.119487428464388, 'train-seconds': 0.011234966669386871}
+[92mINFO [0m:      configure_evaluate: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_evaluate: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'mae-integer': 1.628, 'mse-integer': 4.761629629629629, 'mae-continuous': 1.6462853009013885, 'mse-continuous': 4.694360243212396, 'bias-continuous': -0.03945026698267584}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 19/30]
+[92mINFO [0m:      configure_train: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_train: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train-mse': 4.195641747906019, 'train-objective': 2.11917026553855, 'train-seconds': 0.010179600008996204}
+[92mINFO [0m:      configure_evaluate: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_evaluate: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'mae-integer': 1.618962962962963, 'mse-integer': 4.727407407407407, 'mae-continuous': 1.6377876247795113, 'mse-continuous': 4.655629337733395, 'bias-continuous': -0.03704140042866501}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 20/30]
+[92mINFO [0m:      configure_train: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_train: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train-mse': 4.194426904019323, 'train-objective': 2.119120622373716, 'train-seconds': 0.014497466666701559}
+[92mINFO [0m:      configure_evaluate: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_evaluate: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'mae-integer': 1.6085925925925926, 'mse-integer': 4.691555555555556, 'mae-continuous': 1.6301692752322725, 'mse-continuous': 4.6226319924668084, 'bias-continuous': -0.036351199925895306}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 21/30]
+[92mINFO [0m:      configure_train: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_train: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train-mse': 4.193027687341421, 'train-objective': 2.1189303363872174, 'train-seconds': 0.01418353331973776}
+[92mINFO [0m:      configure_evaluate: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_evaluate: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'mae-integer': 1.6004444444444443, 'mse-integer': 4.6638518518518515, 'mae-continuous': 1.622903522496609, 'mse-continuous': 4.594614478718096, 'bias-continuous': -0.03926469523581811}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 22/30]
+[92mINFO [0m:      configure_train: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_train: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train-mse': 4.19233911218269, 'train-objective': 2.11905514745696, 'train-seconds': 0.010190900007728487}
+[92mINFO [0m:      configure_evaluate: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_evaluate: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'mae-integer': 1.5894814814814813, 'mse-integer': 4.623851851851851, 'mae-continuous': 1.616828439060475, 'mse-continuous': 4.570079394871992, 'bias-continuous': -0.03984477898972705}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 23/30]
+[92mINFO [0m:      configure_train: Sampled 3 nodes (out of 3)
+[36m(ClientAppActor pid=568)[0m [TRAIN] BS1: n=10485 epochs=3 mse=1.09708 duration=0.01s[32m [repeated 33x across cluster][0m
+[92mINFO [0m:      aggregate_train: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train-mse': 4.190917356412989, 'train-objective': 2.1187993863464585, 'train-seconds': 0.01432173332432285}
+[92mINFO [0m:      configure_evaluate: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_evaluate: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'mae-integer': 1.5820740740740737, 'mse-integer': 4.5962962962962965, 'mae-continuous': 1.6118476114881455, 'mse-continuous': 4.547186888407573, 'bias-continuous': -0.036506312036132804}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 24/30]
+[92mINFO [0m:      configure_train: Sampled 3 nodes (out of 3)
+[36m(ClientAppActor pid=568)[0m [VALIDATION] BS3: n=2250 mae=2.17467 bias=-0.87465[32m [repeated 33x across cluster][0m
+[92mINFO [0m:      aggregate_train: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train-mse': 4.190027496550913, 'train-objective': 2.118777927638118, 'train-seconds': 0.01105749999017765}
+[92mINFO [0m:      configure_evaluate: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_evaluate: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'mae-integer': 1.580148148148148, 'mse-integer': 4.585481481481482, 'mae-continuous': 1.6075678511495068, 'mse-continuous': 4.52690578867943, 'bias-continuous': -0.03258633758372359}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 25/30]
+[92mINFO [0m:      configure_train: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_train: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train-mse': 4.189011631549784, 'train-objective': 2.1186428822125696, 'train-seconds': 0.01105116667652813}
+[92mINFO [0m:      configure_evaluate: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_evaluate: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'mae-integer': 1.5755555555555556, 'mse-integer': 4.571407407407407, 'mae-continuous': 1.6027381737703643, 'mse-continuous': 4.510584290445126, 'bias-continuous': -0.03656447836365956}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 26/30]
+[92mINFO [0m:      configure_train: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_train: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train-mse': 4.188041971183731, 'train-objective': 2.1185282170555553, 'train-seconds': 0.010863666665197039}
+[92mINFO [0m:      configure_evaluate: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_evaluate: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'mae-integer': 1.570962962962963, 'mse-integer': 4.552888888888888, 'mae-continuous': 1.5997602710571095, 'mse-continuous': 4.4943893461640645, 'bias-continuous': -0.0316054547843278}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 27/30]
+[92mINFO [0m:      configure_train: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_train: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train-mse': 4.187198009315741, 'train-objective': 2.1184171414617423, 'train-seconds': 0.01292143334285356}
+[92mINFO [0m:      configure_evaluate: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_evaluate: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'mae-integer': 1.5679999999999998, 'mse-integer': 4.544296296296296, 'mae-continuous': 1.5956651873265768, 'mse-continuous': 4.482442312505909, 'bias-continuous': -0.038404604160542644}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 28/30]
+[92mINFO [0m:      configure_train: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_train: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train-mse': 4.186078491139222, 'train-objective': 2.1181736632906043, 'train-seconds': 0.011585166668131325}
+[92mINFO [0m:      configure_evaluate: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_evaluate: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'mae-integer': 1.5644444444444443, 'mse-integer': 4.525925925925925, 'mae-continuous': 1.593278800223482, 'mse-continuous': 4.4699062651574035, 'bias-continuous': -0.03501056457509112}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 29/30]
+[92mINFO [0m:      configure_train: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_train: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train-mse': 4.184927808415679, 'train-objective': 2.1178852449562307, 'train-seconds': 0.010285633325111121}
+[92mINFO [0m:      configure_evaluate: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_evaluate: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'mae-integer': 1.5619259259259257, 'mse-integer': 4.513629629629629, 'mae-continuous': 1.5903900527296995, 'mse-continuous': 4.459500739940834, 'bias-continuous': -0.03708196835328592}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 30/30]
+[92mINFO [0m:      configure_train: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_train: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train-mse': 4.183838979659042, 'train-objective': 2.1176435855781364, 'train-seconds': 0.012496166668521859}
+[92mINFO [0m:      configure_evaluate: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_evaluate: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'mae-integer': 1.5607407407407408, 'mse-integer': 4.495555555555556, 'mae-continuous': 1.5891389986690971, 'mse-continuous': 4.447947337840139, 'bias-continuous': -0.028502448493589128}
+[92mINFO [0m:      
+[92mINFO [0m:      Strategy execution finished in 47.48s
+[92mINFO [0m:      
+[92mINFO [0m:      Final results:
+[92mINFO [0m:      
+[92mINFO [0m:      	Global Arrays:
+[92mINFO [0m:      		ArrayRecord (0.000 MB)
+[92mINFO [0m:      	
+[92mINFO [0m:      	Aggregated ClientApp-side Train Metrics:
+[92mINFO [0m:      	{ 1: { 'train-mse': '4.6658e+00',
+[92mINFO [0m:      	       'train-objective': '2.3357e+00',
+[92mINFO [0m:      	       'train-seconds': '1.2386e-02'},
+[92mINFO [0m:      	  2: { 'train-mse': '4.5876e+00',
+[92mINFO [0m:      	       'train-objective': '2.2973e+00',
+[92mINFO [0m:      	       'train-seconds': '1.5592e-02'},
+[92mINFO [0m:      	  3: { 'train-mse': '4.5025e+00',
+[92mINFO [0m:      	       'train-objective': '2.2560e+00',
+[92mINFO [0m:      	       'train-seconds': '9.6286e-03'},
+[92mINFO [0m:      	  4: { 'train-mse': '4.4318e+00',
+[92mINFO [0m:      	       'train-objective': '2.2220e+00',
+[92mINFO [0m:      	       'train-seconds': '1.0430e-02'},
+[92mINFO [0m:      	  5: { 'train-mse': '4.3759e+00',
+[92mINFO [0m:      	       'train-objective': '2.1955e+00',
+[92mINFO [0m:      	       'train-seconds': '1.0005e-02'},
+[92mINFO [0m:      	  6: { 'train-mse': '4.3337e+00',
+[92mINFO [0m:      	       'train-objective': '2.1757e+00',
+[92mINFO [0m:      	       'train-seconds': '1.2212e-02'},
+[92mINFO [0m:      	  7: { 'train-mse': '4.3001e+00',
+[92mINFO [0m:      	       'train-objective': '2.1603e+00',
+[92mINFO [0m:      	       'train-seconds': '9.8026e-03'},
+[92mINFO [0m:      	  8: { 'train-mse': '4.2750e+00',
+[92mINFO [0m:      	       'train-objective': '2.1490e+00',
+[92mINFO [0m:      	       'train-seconds': '1.3348e-02'},
+[92mINFO [0m:      	  9: { 'train-mse': '4.2552e+00',
+[92mINFO [0m:      	       'train-objective': '2.1404e+00',
+[92mINFO [0m:      	       'train-seconds': '1.1012e-02'},
+[92mINFO [0m:      	  10: { 'train-mse': '4.2406e+00',
+[92mINFO [0m:      	        'train-objective': '2.1342e+00',
+[92mINFO [0m:      	        'train-seconds': '1.1902e-02'},
+[92mINFO [0m:      	  11: { 'train-mse': '4.2292e+00',
+[92mINFO [0m:      	        'train-objective': '2.1296e+00',
+[92mINFO [0m:      	        'train-seconds': '1.2419e-02'},
+[92mINFO [0m:      	  12: { 'train-mse': '4.2206e+00',
+[92mINFO [0m:      	        'train-objective': '2.1263e+00',
+[92mINFO [0m:      	        'train-seconds': '1.1552e-02'},
+[92mINFO [0m:      	  13: { 'train-mse': '4.2139e+00',
+[92mINFO [0m:      	        'train-objective': '2.1239e+00',
+[92mINFO [0m:      	        'train-seconds': '1.0452e-02'},
+[92mINFO [0m:      	  14: { 'train-mse': '4.2088e+00',
+[92mINFO [0m:      	        'train-objective': '2.1222e+00',
+[92mINFO [0m:      	        'train-seconds': '9.4532e-03'},
+[92mINFO [0m:      	  15: { 'train-mse': '4.2050e+00',
+[92mINFO [0m:      	        'train-objective': '2.1211e+00',
+[92mINFO [0m:      	        'train-seconds': '1.1042e-02'},
+[92mINFO [0m:      	  16: { 'train-mse': '4.2019e+00',
+[92mINFO [0m:      	        'train-objective': '2.1203e+00',
+[92mINFO [0m:      	        'train-seconds': '1.0585e-02'},
+[92mINFO [0m:      	  17: { 'train-mse': '4.1996e+00',
+[92mINFO [0m:      	        'train-objective': '2.1199e+00',
+[92mINFO [0m:      	        'train-seconds': '1.2611e-02'},
+[92mINFO [0m:      	  18: { 'train-mse': '4.1975e+00',
+[92mINFO [0m:      	        'train-objective': '2.1195e+00',
+[92mINFO [0m:      	        'train-seconds': '1.1235e-02'},
+[92mINFO [0m:      	  19: { 'train-mse': '4.1956e+00',
+[92mINFO [0m:      	        'train-objective': '2.1192e+00',
+[92mINFO [0m:      	        'train-seconds': '1.0180e-02'},
+[92mINFO [0m:      	  20: { 'train-mse': '4.1944e+00',
+[92mINFO [0m:      	        'train-objective': '2.1191e+00',
+[92mINFO [0m:      	        'train-seconds': '1.4497e-02'},
+[92mINFO [0m:      	  21: { 'train-mse': '4.1930e+00',
+[92mINFO [0m:      	        'train-objective': '2.1189e+00',
+[92mINFO [0m:      	        'train-seconds': '1.4184e-02'},
+[92mINFO [0m:      	  22: { 'train-mse': '4.1923e+00',
+[92mINFO [0m:      	        'train-objective': '2.1191e+00',
+[92mINFO [0m:      	        'train-seconds': '1.0191e-02'},
+[92mINFO [0m:      	  23: { 'train-mse': '4.1909e+00',
+[92mINFO [0m:      	        'train-objective': '2.1188e+00',
+[92mINFO [0m:      	        'train-seconds': '1.4322e-02'},
+[92mINFO [0m:      	  24: { 'train-mse': '4.1900e+00',
+[92mINFO [0m:      	        'train-objective': '2.1188e+00',
+[92mINFO [0m:      	        'train-seconds': '1.1057e-02'},
+[92mINFO [0m:      	  25: { 'train-mse': '4.1890e+00',
+[92mINFO [0m:      	        'train-objective': '2.1186e+00',
+[92mINFO [0m:      	        'train-seconds': '1.1051e-02'},
+[92mINFO [0m:      	  26: { 'train-mse': '4.1880e+00',
+[92mINFO [0m:      	        'train-objective': '2.1185e+00',
+[92mINFO [0m:      	        'train-seconds': '1.0864e-02'},
+[92mINFO [0m:      	  27: { 'train-mse': '4.1872e+00',
+[92mINFO [0m:      	        'train-objective': '2.1184e+00',
+[92mINFO [0m:      	        'train-seconds': '1.2921e-02'},
+[92mINFO [0m:      	  28: { 'train-mse': '4.1861e+00',
+[92mINFO [0m:      	        'train-objective': '2.1182e+00',
+[92mINFO [0m:      	        'train-seconds': '1.1585e-02'},
+[92mINFO [0m:      	  29: { 'train-mse': '4.1849e+00',
+[92mINFO [0m:      	        'train-objective': '2.1179e+00',
+[92mINFO [0m:      	        'train-seconds': '1.0286e-02'},
+[92mINFO [0m:      	  30: { 'train-mse': '4.1838e+00',
+[92mINFO [0m:      	        'train-objective': '2.1176e+00',
+[92mINFO [0m:      	        'train-seconds': '1.2496e-02'}}
+[92mINFO [0m:      	
+[92mINFO [0m:      	Aggregated ClientApp-side Evaluate Metrics:
+[92mINFO [0m:      	{ 1: { 'bias-continuous': '-4.4816e-01',
+[92mINFO [0m:      	       'mae-continuous': '2.3333e+00',
+[92mINFO [0m:      	       'mae-integer': '2.3538e+00',
+[92mINFO [0m:      	       'mse-continuous': '9.1851e+00',
+[92mINFO [0m:      	       'mse-integer': '9.4201e+00'},
+[92mINFO [0m:      	  2: { 'bias-continuous': '-1.0648e-01',
+[92mINFO [0m:      	       'mae-continuous': '2.2350e+00',
+[92mINFO [0m:      	       'mae-integer': '2.2319e+00',
+[92mINFO [0m:      	       'mse-continuous': '8.0739e+00',
+[92mINFO [0m:      	       'mse-integer': '8.1809e+00'},
+[92mINFO [0m:      	  3: { 'bias-continuous': '-7.1676e-02',
+[92mINFO [0m:      	       'mae-continuous': '2.1453e+00',
+[92mINFO [0m:      	       'mae-integer': '2.1791e+00',
+[92mINFO [0m:      	       'mse-continuous': '7.4473e+00',
+[92mINFO [0m:      	       'mse-integer': '7.7335e+00'},
+[92mINFO [0m:      	  4: { 'bias-continuous': '-6.1583e-02',
+[92mINFO [0m:      	       'mae-continuous': '2.0673e+00',
+[92mINFO [0m:      	       'mae-integer': '2.0859e+00',
+[92mINFO [0m:      	       'mse-continuous': '6.9477e+00',
+[92mINFO [0m:      	       'mse-integer': '7.1825e+00'},
+[92mINFO [0m:      	  5: { 'bias-continuous': '-5.7022e-02',
+[92mINFO [0m:      	       'mae-continuous': '2.0000e+00',
+[92mINFO [0m:      	       'mae-integer': '1.9702e+00',
+[92mINFO [0m:      	       'mse-continuous': '6.5384e+00',
+[92mINFO [0m:      	       'mse-integer': '6.5427e+00'},
+[92mINFO [0m:      	  6: { 'bias-continuous': '-5.6186e-02',
+[92mINFO [0m:      	       'mae-continuous': '1.9418e+00',
+[92mINFO [0m:      	       'mae-integer': '1.9034e+00',
+[92mINFO [0m:      	       'mse-continuous': '6.2036e+00',
+[92mINFO [0m:      	       'mse-integer': '6.1801e+00'},
+[92mINFO [0m:      	  7: { 'bias-continuous': '-5.2213e-02',
+[92mINFO [0m:      	       'mae-continuous': '1.8917e+00',
+[92mINFO [0m:      	       'mae-integer': '1.8585e+00',
+[92mINFO [0m:      	       'mse-continuous': '5.9239e+00',
+[92mINFO [0m:      	       'mse-integer': '5.9290e+00'},
+[92mINFO [0m:      	  8: { 'bias-continuous': '-5.3307e-02',
+[92mINFO [0m:      	       'mae-continuous': '1.8482e+00',
+[92mINFO [0m:      	       'mae-integer': '1.8244e+00',
+[92mINFO [0m:      	       'mse-continuous': '5.6949e+00',
+[92mINFO [0m:      	       'mse-integer': '5.7329e+00'},
+[92mINFO [0m:      	  9: { 'bias-continuous': '-4.8373e-02',
+[92mINFO [0m:      	       'mae-continuous': '1.8119e+00',
+[92mINFO [0m:      	       'mae-integer': '1.8007e+00',
+[92mINFO [0m:      	       'mse-continuous': '5.5011e+00',
+[92mINFO [0m:      	       'mse-integer': '5.5670e+00'},
+[92mINFO [0m:      	  10: { 'bias-continuous': '-4.7988e-02',
+[92mINFO [0m:      	        'mae-continuous': '1.7808e+00',
+[92mINFO [0m:      	        'mae-integer': '1.7806e+00',
+[92mINFO [0m:      	        'mse-continuous': '5.3411e+00',
+[92mINFO [0m:      	        'mse-integer': '5.4390e+00'},
+[92mINFO [0m:      	  11: { 'bias-continuous': '-4.8077e-02',
+[92mINFO [0m:      	        'mae-continuous': '1.7540e+00',
+[92mINFO [0m:      	        'mae-integer': '1.7641e+00',
+[92mINFO [0m:      	        'mse-continuous': '5.2069e+00',
+[92mINFO [0m:      	        'mse-integer': '5.3434e+00'},
+[92mINFO [0m:      	  12: { 'bias-continuous': '-4.6408e-02',
+[92mINFO [0m:      	        'mae-continuous': '1.7311e+00',
+[92mINFO [0m:      	        'mae-integer': '1.7321e+00',
+[92mINFO [0m:      	        'mse-continuous': '5.0937e+00',
+[92mINFO [0m:      	        'mse-integer': '5.2231e+00'},
+[92mINFO [0m:      	  13: { 'bias-continuous': '-4.2653e-02',
+[92mINFO [0m:      	        'mae-continuous': '1.7116e+00',
+[92mINFO [0m:      	        'mae-integer': '1.7190e+00',
+[92mINFO [0m:      	        'mse-continuous': '4.9969e+00',
+[92mINFO [0m:      	        'mse-integer': '5.1498e+00'},
+[92mINFO [0m:      	  14: { 'bias-continuous': '-4.3041e-02',
+[92mINFO [0m:      	        'mae-continuous': '1.6944e+00',
+[92mINFO [0m:      	        'mae-integer': '1.6886e+00',
+[92mINFO [0m:      	        'mse-continuous': '4.9164e+00',
+[92mINFO [0m:      	        'mse-integer': '5.0361e+00'},
+[92mINFO [0m:      	  15: { 'bias-continuous': '-4.2873e-02',
+[92mINFO [0m:      	        'mae-continuous': '1.6797e+00',
+[92mINFO [0m:      	        'mae-integer': '1.6723e+00',
+[92mINFO [0m:      	        'mse-continuous': '4.8478e+00',
+[92mINFO [0m:      	        'mse-integer': '4.9579e+00'},
+[92mINFO [0m:      	  16: { 'bias-continuous': '-4.1386e-02',
+[92mINFO [0m:      	        'mae-continuous': '1.6671e+00',
+[92mINFO [0m:      	        'mae-integer': '1.6513e+00',
+[92mINFO [0m:      	        'mse-continuous': '4.7887e+00',
+[92mINFO [0m:      	        'mse-integer': '4.8693e+00'},
+[92mINFO [0m:      	  17: { 'bias-continuous': '-4.2793e-02',
+[92mINFO [0m:      	        'mae-continuous': '1.6557e+00',
+[92mINFO [0m:      	        'mae-integer': '1.6427e+00',
+[92mINFO [0m:      	        'mse-continuous': '4.7387e+00',
+[92mINFO [0m:      	        'mse-integer': '4.8199e+00'},
+[92mINFO [0m:      	  18: { 'bias-continuous': '-3.9450e-02',
+[92mINFO [0m:      	        'mae-continuous': '1.6463e+00',
+[92mINFO [0m:      	        'mae-integer': '1.6280e+00',
+[92mINFO [0m:      	        'mse-continuous': '4.6944e+00',
+[92mINFO [0m:      	        'mse-integer': '4.7616e+00'},
+[92mINFO [0m:      	  19: { 'bias-continuous': '-3.7041e-02',
+[92mINFO [0m:      	        'mae-continuous': '1.6378e+00',
+[92mINFO [0m:      	        'mae-integer': '1.6190e+00',
+[92mINFO [0m:      	        'mse-continuous': '4.6556e+00',
+[92mINFO [0m:      	        'mse-integer': '4.7274e+00'},
+[92mINFO [0m:      	  20: { 'bias-continuous': '-3.6351e-02',
+[92mINFO [0m:      	        'mae-continuous': '1.6302e+00',
+[92mINFO [0m:      	        'mae-integer': '1.6086e+00',
+[92mINFO [0m:      	        'mse-continuous': '4.6226e+00',
+[92mINFO [0m:      	        'mse-integer': '4.6916e+00'},
+[92mINFO [0m:      	  21: { 'bias-continuous': '-3.9265e-02',
+[92mINFO [0m:      	        'mae-continuous': '1.6229e+00',
+[92mINFO [0m:      	        'mae-integer': '1.6004e+00',
+[92mINFO [0m:      	        'mse-continuous': '4.5946e+00',
+[92mINFO [0m:      	        'mse-integer': '4.6639e+00'},
+[92mINFO [0m:      	  22: { 'bias-continuous': '-3.9845e-02',
+[92mINFO [0m:      	        'mae-continuous': '1.6168e+00',
+[92mINFO [0m:      	        'mae-integer': '1.5895e+00',
+[92mINFO [0m:      	        'mse-continuous': '4.5701e+00',
+[92mINFO [0m:      	        'mse-integer': '4.6239e+00'},
+[92mINFO [0m:      	  23: { 'bias-continuous': '-3.6506e-02',
+[92mINFO [0m:      	        'mae-continuous': '1.6118e+00',
+[92mINFO [0m:      	        'mae-integer': '1.5821e+00',
+[92mINFO [0m:      	        'mse-continuous': '4.5472e+00',
+[92mINFO [0m:      	        'mse-integer': '4.5963e+00'},
+[92mINFO [0m:      	  24: { 'bias-continuous': '-3.2586e-02',
+[92mINFO [0m:      	        'mae-continuous': '1.6076e+00',
+[92mINFO [0m:      	        'mae-integer': '1.5801e+00',
+[92mINFO [0m:      	        'mse-continuous': '4.5269e+00',
+[92mINFO [0m:      	        'mse-integer': '4.5855e+00'},
+[92mINFO [0m:      	  25: { 'bias-continuous': '-3.6564e-02',
+[92mINFO [0m:      	        'mae-continuous': '1.6027e+00',
+[92mINFO [0m:      	        'mae-integer': '1.5756e+00',
+[92mINFO [0m:      	        'mse-continuous': '4.5106e+00',
+[92mINFO [0m:      	        'mse-integer': '4.5714e+00'},
+[92mINFO [0m:      	  26: { 'bias-continuous': '-3.1605e-02',
+[92mINFO [0m:      	        'mae-continuous': '1.5998e+00',
+[92mINFO [0m:      	        'mae-integer': '1.5710e+00',
+[92mINFO [0m:      	        'mse-continuous': '4.4944e+00',
+[92mINFO [0m:      	        'mse-integer': '4.5529e+00'},
+[92mINFO [0m:      	  27: { 'bias-continuous': '-3.8405e-02',
+[92mINFO [0m:      	        'mae-continuous': '1.5957e+00',
+[92mINFO [0m:      	        'mae-integer': '1.5680e+00',
+[92mINFO [0m:      	        'mse-continuous': '4.4824e+00',
+[92mINFO [0m:      	        'mse-integer': '4.5443e+00'},
+[92mINFO [0m:      	  28: { 'bias-continuous': '-3.5011e-02',
+[92mINFO [0m:      	        'mae-continuous': '1.5933e+00',
+[92mINFO [0m:      	        'mae-integer': '1.5644e+00',
+[92mINFO [0m:      	        'mse-continuous': '4.4699e+00',
+[92mINFO [0m:      	        'mse-integer': '4.5259e+00'},
+[92mINFO [0m:      	  29: { 'bias-continuous': '-3.7082e-02',
+[92mINFO [0m:      	        'mae-continuous': '1.5904e+00',
+[92mINFO [0m:      	        'mae-integer': '1.5619e+00',
+[92mINFO [0m:      	        'mse-continuous': '4.4595e+00',
+[92mINFO [0m:      	        'mse-integer': '4.5136e+00'},
+[92mINFO [0m:      	  30: { 'bias-continuous': '-2.8502e-02',
+[92mINFO [0m:      	        'mae-continuous': '1.5891e+00',
+[92mINFO [0m:      	        'mae-integer': '1.5607e+00',
+[92mINFO [0m:      	        'mse-continuous': '4.4479e+00',
+[92mINFO [0m:      	        'mse-integer': '4.4956e+00'}}
+[92mINFO [0m:      	
+[92mINFO [0m:      	ServerApp-side Evaluate Metrics:
+[92mINFO [0m:      	{}
+[92mINFO [0m:      
+[SERVER] Validation summary: {'round': 30, 'global_mae_integer': 1.5607407407407408, 'global_rmse_integer': 2.1202725191719, 'global_mae_continuous': 1.5891389986690971, 'global_rmse_continuous': 2.1090157272623973, 'global_bias_continuous': -0.028502448493589128, 'timestamp_utc': '2026-10-28T18:09:43.689710+00:00'}
+[SERVER] CSV: C:\Users\m3igu\fl-redes-moveis\results\flower_ridge\validation_by_round.csv
+[SERVER] Final model: C:\Users\m3igu\fl-redes-moveis\results\flower_ridge\global_model.npz
+[36m(ClientAppActor pid=32804)[0m [93mWARNING [0m:   Manually terminating ClientAppActor
+[33m(raylet)[0m Stack (most recent call first):[32m [repeated 11x across cluster][0m
+[33m(raylet)[0m   File "C:\Users\m3igu\.flwr\runtime-envs\2702176584790760556\Lib\site-packages\ray\_private\worker.py", line 628 in job_logging_config[32m [repeated 11x across cluster][0m
+[33m(raylet)[0m   File "C:\Users\m3igu\.flwr\runtime-envs\2702176584790760556\Lib\site-packages\ray\_private\worker.py", line 2801 in disconnect[32m [repeated 11x across cluster][0m
+[33m(raylet)[0m   File "C:\Users\m3igu\.flwr\runtime-envs\2702176584790760556\Lib\site-packages\ray\_private\worker.py", line 2132 in shutdown[32m [repeated 11x across cluster][0m
+[33m(raylet)[0m   File "C:\Users\m3igu\.flwr\runtime-envs\2702176584790760556\Lib\site-packages\ray\_private\client_mode_hook.py", line 107 in wrapper[32m [repeated 23x across cluster][0m
+[36m(ClientAppActor pid=568)[0m [TRAIN] BS2: n=10485 epochs=3 mse=4.03850 duration=0.01s[32m [repeated 23x across cluster][0m
+[36m(ClientAppActor pid=35444)[0m [VALIDATION] BS3: n=2250 mae=2.16267 bias=-0.78732[32m [repeated 23x across cluster][0m
+[92mINFO [0m:      

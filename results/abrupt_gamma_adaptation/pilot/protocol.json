@@ -1,0 +1,37 @@
+{
+  "experiment": "15b_abrupt_gamma_adaptation",
+  "pilot": true,
+  "seeds": [
+    42
+  ],
+  "source_15a_sha256": "a2758f9566349314af738f783ae3ca8ea6c762e77ebfe784552443dc09bdf923",
+  "source_15a": "/home/ingo/fl-redes-moveis/results/abrupt_gamma_drift/pilot/validation_forecasts.csv",
+  "training_ttis_per_user": 3500,
+  "validation_TTIs": 750,
+  "test_targets_accessed": false,
+  "change_at_target_TTI": 3876,
+  "gamma_before": 0.0,
+  "gamma_after": 1.0,
+  "update_rounds": 5,
+  "local_epochs": 3,
+  "local_window_TTIs": 150,
+  "stations": [
+    "BS1",
+    "BS2",
+    "BS3"
+  ],
+  "incremental_only": true,
+  "weighting": "num-examples",
+  "supernodes": 3,
+  "source_app_digest": "edcc0e85ecf8608f767fa8136fb1098f4a73ab3ef7b3273ce5ed541172afbb4c",
+  "flower_version": "1.40.0",
+  "torch_version": "2.10.0+cpu",
+  "refitted_ingarch": false,
+  "limitations": [
+    "synthetic data and n<=5 independent seeds",
+    "gamma alters distribution and serial dependence",
+    "no adapted stationary control, so gains cannot be attributed exclusively to the jump",
+    "original test partition remains untouched",
+    "no hyperparameter optimisation"
+  ]
+}

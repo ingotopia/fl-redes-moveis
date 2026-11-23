@@ -1,0 +1,129 @@
+Using SuperLink: local-in-memory (127.0.0.1:39091)
+Successfully started run 7267594035914632236
+[92mINFO [0m:      Starting logstream for run_id `7267594035914632236`
+[92mINFO [0m:      Starting Flower Simulation
+[93mWARNING [0m:   Since flwr 1.32, default simulated SuperNodes changed from 10 to 2.
+[92mINFO [0m:      Federation `@none/default` (3 simulated SuperNodes)
+[92mINFO [0m:      To change federation size, use the following command:
+[92mINFO [0m:      	flwr federation simulation-config @none/default <superlink> --num-supernodes <N>
+[32m[1mSuccessfully installed fl-redes-moveis to C:\Users\m3igu\.flwr\apps\pesquisa.fl-redes-moveis.0.1.0.bec41d9e.[0m
+[93mWARNING [0m:   Skipping `flwr` dependency from app requirements to avoid replacing the running Flower installation.
+[92mINFO [0m:      Created env for run in: C:\Users\m3igu\.flwr\runtime-envs\7267594035914632236
+[92mINFO [0m:      Installing application dependencies...
+[92mINFO [0m:      uv sync took 13.6 seconds.
+[92mINFO [0m:      Installed: [alembic==1.20.1, annotated-doc==0.0.5, annotated-types==0.8.0, anyio==4.15.1, attrs==26.1.0, certifi==2026.10.23, cffi==2.1.1, charset-normalizer==3.5.2, click==8.5.0, cloudpickle==3.1.2, colorama==0.4.6, cryptography==50.0.2, fastapi==0.138.2, filelock==4.2.4, fsspec==2026.9.0, greenlet==3.5.6, grpcio-health-checking==1.81.1, grpcio==1.85.0, h11==0.16.0, httpcore==1.0.9, httptools==0.9.0, httpx==0.28.1, idna==3.20, iterators==0.0.2, jinja2==3.1.6, joblib==1.6.0, jsonschema-specifications==2025.9.1, jsonschema==4.26.0, mako==1.4.3, markdown-it-py==4.2.0, markupsafe==3.0.4, mdurl==0.1.2, mpmath==1.3.0, msgpack==1.2.4, narwhals==2.28.0, networkx==3.6.1, numpy==2.4.6, packaging==25.0, pathspec==1.1.1, prompt-toolkit==3.0.53, protobuf==6.33.6, pycparser==3.12, pycryptodome==3.24.1, pydantic-core==2.50.1, pydantic==2.14.1, pygments==2.21.0, python-dotenv==1.2.4, pyyaml==6.0.3, ray==2.55.1, referencing==0.37.0, requests==2.34.2, rich==14.3.4, rpds-py==2026.9.1, scikit-learn==1.9.1, scipy==1.17.1, setuptools==84.2.1, shellingham==1.5.4, sqlalchemy==2.1.6, starlette==1.3.1, sympy==1.14.0, threadpoolctl==3.7.0, tomli-w==1.2.0, tomli==2.5.0, torch==2.15.0, typer==0.20.1, typing-extensions==4.16.0, typing-inspection==0.4.4, urllib3==2.8.0, uv==0.12.24, uvicorn==0.49.0, watchfiles==1.3.0, wcwidth==0.9.4, websockets==17.3]
+[92mINFO [0m:      App dependencies installed successfully via uv sync.
+[SERVER] model=ridge, rounds=3, clients=3, evaluation=validation only
+[92mINFO [0m:      Starting FedAvg strategy:
+[92mINFO [0m:      	├── Number of rounds: 3
+[92mINFO [0m:      	├── ArrayRecord (0.00 MB)
+[92mINFO [0m:      	├── ConfigRecord (train): {'local-epochs': 3, 'learning-rate': 0.01}
+[92mINFO [0m:      	├── ConfigRecord (evaluate): (empty!)
+[92mINFO [0m:      	├──> Sampling:
+[92mINFO [0m:      	│	├──Fraction: train (1.00) | evaluate ( 1.00)
+[92mINFO [0m:      	│	├──Minimum nodes: train (3) | evaluate (3)
+[92mINFO [0m:      	│	└──Minimum available nodes: 3
+[92mINFO [0m:      	└──> Keys in records:
+[92mINFO [0m:      		├── Weighted by: 'num-examples'
+[92mINFO [0m:      		├── ArrayRecord key: 'arrays'
+[92mINFO [0m:      		└── ConfigRecord key: 'config'
+[92mINFO [0m:      
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 1/3]
+[92mINFO [0m:      configure_train: Sampled 3 nodes (out of 3)
+C:\Users\m3igu\.flwr\runtime-envs\7267594035914632236\Lib\site-packages\ray\_private\worker.py:2051: FutureWarning: Tip: In future versions of Ray, Ray will no longer override accelerator visible devices env var if num_gpus=0 or num_gpus=None (default). To enable this behavior and turn off this error message, set RAY_ACCEL_ENV_VAR_OVERRIDE_ON_ZERO=0
+  warnings.warn(
+[33m(raylet)[0m Stack (most recent call first):
+[33m(raylet)[0m   File "C:\Users\m3igu\.flwr\runtime-envs\7267594035914632236\Lib\site-packages\ray\_private\worker.py", line 628 in Windows fatal exception: Windows fatal exception: job_logging_config  File access violation
+[33m(raylet)[0m 
+[33m(raylet)[0m 
+[33m(raylet)[0m "C:\Users\m3igu\.flwr\runtime-envs\7267594035914632236\Lib\site-packages\ray\_private\worker.py", line 628 in job_logging_config
+[33m(raylet)[0m   File "C:\Users\m3igu\.flwr\runtime-envs\7267594035914632236\Lib\site-packages\ray\_private\worker.py", line 2801 in disconnect
+[33m(raylet)[0m   File "C:\Users\m3igu\.flwr\runtime-envs\7267594035914632236\Lib\site-packages\ray\_private\worker.py", line 2132 in Stack (most recent call first):
+[33m(raylet)[0m   File   File "C:\Users\m3igu\.flwr\runtime-envs\7267594035914632236\Lib\site-packages\ray\_private\worker.py", line shutdownStack (most recent call first):
+[33m(raylet)[0m "access violation628
+[33m(raylet)[0m   File "C:\Users\m3igu\.flwr\runtime-envs\7267594035914632236\Lib\site-packages\ray\_private\worker.py", line 1143  File C:\Users\m3igu\.flwr\runtime-envs\7267594035914632236\Lib\site-packages\ray\_private\worker.py", line 2801 in disconnect
+[33m(raylet)[0m   File "C:\Users\m3igu\.flwr\runtime-envs\7267594035914632236\Lib\site-packages\ray\_private\worker.py", line 2132 in shutdown
+[33m(raylet)[0m   File "C:\Users\m3igu\.flwr\runtime-envs\7267594035914632236\Lib\site-packages\ray\_private\worker.py", line 1143 in wrapper
+[33m(raylet)[0m  in job_logging_config
+[33m(raylet)[0m 
+[33m(raylet)[0m 
+[33m(raylet)[0m   File "C:\Users\m3igu\.flwr\runtime-envs\7267594035914632236\Lib\site-packages\ray\_private\worker.py", line 628 in job_logging_config
+[33m(raylet)[0m   File "C:\Users\m3igu\.flwr\runtime-envs\7267594035914632236\Lib\site-packages\ray\_private\client_mode_hook.py"  File "C:\Users\m3igu\.flwr\runtime-envs\7267594035914632236\Lib\site-packages\ray\_private\worker.py", line 2801 in disconnect
+[33m(raylet)[0m  in wrapper
+[33m(raylet)[0m , line 107 in wrapper
+[36m(ClientAppActor pid=29180)[0m [TRAIN] BS3: n=10485 epochs=3 mse=6.03339 duration=0.01s
+[92mINFO [0m:      aggregate_train: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train-mse': 4.895194290640759, 'train-objective': 2.449389053782637, 'train-seconds': 0.008416999994854752}
+[92mINFO [0m:      configure_evaluate: Sampled 3 nodes (out of 3)
+[36m(ClientAppActor pid=39820)[0m [VALIDATION] BS3: n=2250 mae=2.07778 bias=-1.07748
+[92mINFO [0m:      aggregate_evaluate: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'mae-integer': 1.7757037037037036, 'mse-integer': 5.329185185185185, 'mae-continuous': 1.788909596407012, 'mse-continuous': 5.223519190104695, 'bias-continuous': -0.17632506744523022}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 2/3]
+[92mINFO [0m:      configure_train: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_train: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train-mse': 4.771944780197087, 'train-objective': 2.3884555527397247, 'train-seconds': 0.009865600004559383}
+[92mINFO [0m:      configure_evaluate: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_evaluate: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'mae-integer': 1.7762962962962963, 'mse-integer': 5.182814814814814, 'mae-continuous': 1.777412094778133, 'mse-continuous': 5.039490921629037, 'bias-continuous': 0.03353567517359951}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 3/3]
+[92mINFO [0m:      configure_train: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_train: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train-mse': 4.693216136621493, 'train-objective': 2.349787068513763, 'train-seconds': 0.007443833339493722}
+[92mINFO [0m:      configure_evaluate: Sampled 3 nodes (out of 3)
+[92mINFO [0m:      aggregate_evaluate: Received 3 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'mae-integer': 1.7466666666666666, 'mse-integer': 5.035259259259259, 'mae-continuous': 1.7587010228585527, 'mse-continuous': 4.932253997371083, 'bias-continuous': 0.038842608259311184}
+[92mINFO [0m:      
+[92mINFO [0m:      Strategy execution finished in 37.42s
+[92mINFO [0m:      
+[92mINFO [0m:      Final results:
+[92mINFO [0m:      
+[92mINFO [0m:      	Global Arrays:
+[92mINFO [0m:      		ArrayRecord (0.000 MB)
+[92mINFO [0m:      	
+[92mINFO [0m:      	Aggregated ClientApp-side Train Metrics:
+[92mINFO [0m:      	{ 1: { 'train-mse': '4.8952e+00',
+[92mINFO [0m:      	       'train-objective': '2.4494e+00',
+[92mINFO [0m:      	       'train-seconds': '8.4170e-03'},
+[92mINFO [0m:      	  2: { 'train-mse': '4.7719e+00',
+[92mINFO [0m:      	       'train-objective': '2.3885e+00',
+[92mINFO [0m:      	       'train-seconds': '9.8656e-03'},
+[92mINFO [0m:      	  3: { 'train-mse': '4.6932e+00',
+[92mINFO [0m:      	       'train-objective': '2.3498e+00',
+[92mINFO [0m:      	       'train-seconds': '7.4438e-03'}}
+[92mINFO [0m:      	
+[92mINFO [0m:      	Aggregated ClientApp-side Evaluate Metrics:
+[92mINFO [0m:      	{ 1: { 'bias-continuous': '-1.7633e-01',
+[92mINFO [0m:      	       'mae-continuous': '1.7889e+00',
+[92mINFO [0m:      	       'mae-integer': '1.7757e+00',
+[92mINFO [0m:      	       'mse-continuous': '5.2235e+00',
+[92mINFO [0m:      	       'mse-integer': '5.3292e+00'},
+[92mINFO [0m:      	  2: { 'bias-continuous': '3.3536e-02',
+[92mINFO [0m:      	       'mae-continuous': '1.7774e+00',
+[92mINFO [0m:      	       'mae-integer': '1.7763e+00',
+[92mINFO [0m:      	       'mse-continuous': '5.0395e+00',
+[92mINFO [0m:      	       'mse-integer': '5.1828e+00'},
+[92mINFO [0m:      	  3: { 'bias-continuous': '3.8843e-02',
+[92mINFO [0m:      	       'mae-continuous': '1.7587e+00',
+[92mINFO [0m:      	       'mae-integer': '1.7467e+00',
+[92mINFO [0m:      	       'mse-continuous': '4.9323e+00',
+[92mINFO [0m:      	       'mse-integer': '5.0353e+00'}}
+[92mINFO [0m:      	
+[92mINFO [0m:      	ServerApp-side Evaluate Metrics:
+[92mINFO [0m:      	{}
+[92mINFO [0m:      
+[SERVER] Validation summary: {'round': 3, 'global_mae_integer': 1.7466666666666666, 'global_rmse_integer': 2.2439383367773855, 'global_mae_continuous': 1.7587010228585527, 'global_rmse_continuous': 2.220867847795335, 'global_bias_continuous': 0.038842608259311184, 'timestamp_utc': '2026-10-28T16:31:22.795827+00:00'}
+[SERVER] CSV: C:\Users\m3igu\fl-redes-moveis\results\flower_ridge\validation_by_round.csv
+[SERVER] Final model: C:\Users\m3igu\fl-redes-moveis\results\flower_ridge\global_model.npz
+[36m(ClientAppActor pid=27824)[0m [93mWARNING [0m:   Manually terminating ClientAppActor
+[33m(raylet)[0m Stack (most recent call first):[32m [repeated 9x across cluster] (Ray deduplicates logs by default. Set RAY_DEDUP_LOGS=0 to disable log deduplication, or see https://docs.ray.io/en/master/ray-observability/user-guides/configure-logging.html#log-deduplication for more options.)[0m
+[33m(raylet)[0m "C:\Users\m3igu\.flwr\runtime-envs\7267594035914632236\Lib\site-packages\ray\_private\worker.py", line 628 in job_logging_config
+[33m(raylet)[0m   File "C:\Users\m3igu\.flwr\runtime-envs\7267594035914632236\Lib\site-packages\ray\_private\worker.py", line 2801 in disconnect[32m [repeated 9x across cluster][0m
+[33m(raylet)[0m   File "C:\Users\m3igu\.flwr\runtime-envs\7267594035914632236\Lib\site-packages\ray\_private\worker.py", line 2132 in shutdown[32m [repeated 10x across cluster][0m
+[33m(raylet)[0m   File "C:\Users\m3igu\.flwr\runtime-envs\7267594035914632236\Lib\site-packages\ray\_private\client_mode_hook.py", line 107 in wrapper[32m [repeated 21x across cluster][0m
+[33m(raylet)[0m   File "C:\Users\m3igu\.flwr\runtime-envs\7267594035914632236\Lib\site-packages\ray\_private\worker.py", line 628 in job_logging_config[32m [repeated 7x across cluster][0m
+[36m(ClientAppActor pid=23444)[0m [TRAIN] BS1: n=10485 epochs=3 mse=3.59148 duration=0.01s[32m [repeated 8x across cluster][0m
+[36m(ClientAppActor pid=23444)[0m [VALIDATION] BS2: n=2250 mae=1.68222 bias=0.14458[32m [repeated 8x across cluster][0m
+[92mINFO [0m:      

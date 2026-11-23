@@ -1,0 +1,27 @@
+{
+  "model": "ridge",
+  "rounds": 30,
+  "local_epochs": 3,
+  "learning_rate": 0.01,
+  "dataset_seed": 42,
+  "python_executable": "c:\\Users\\m3igu\\.venv-fl-redes\\Scripts\\python.exe",
+  "flower_version": "1.40.0",
+  "command": [
+    "c:\\Users\\m3igu\\.venv-fl-redes\\Scripts\\flwr.exe",
+    "run",
+    ".",
+    "local-in-memory",
+    "--federation-config",
+    "num-supernodes=3 client-resources-num-cpus=1",
+    "--run-config",
+    "model=\"ridge\" num-server-rounds=30 local-epochs=3 learning-rate=0.01",
+    "--stream"
+  ],
+  "created_utc": "20261029T013142342277Z",
+  "status": "success",
+  "returncode": 0,
+  "server_paths": {
+    "CSV": "C:\\Users\\m3igu\\fl-redes-moveis\\results\\flower_ridge\\validation_by_round.csv",
+    "Final model": "C:\\Users\\m3igu\\fl-redes-moveis\\results\\flower_ridge\\global_model.npz"
+  }
+}

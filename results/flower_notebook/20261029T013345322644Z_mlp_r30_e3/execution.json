@@ -1,0 +1,27 @@
+{
+  "model": "mlp",
+  "rounds": 30,
+  "local_epochs": 3,
+  "learning_rate": 0.001,
+  "dataset_seed": 42,
+  "python_executable": "c:\\Users\\m3igu\\.venv-fl-redes\\Scripts\\python.exe",
+  "flower_version": "1.40.0",
+  "command": [
+    "c:\\Users\\m3igu\\.venv-fl-redes\\Scripts\\flwr.exe",
+    "run",
+    ".",
+    "local-in-memory",
+    "--federation-config",
+    "num-supernodes=3 client-resources-num-cpus=1",
+    "--run-config",
+    "model=\"mlp\" num-server-rounds=30 local-epochs=3 learning-rate=0.001",
+    "--stream"
+  ],
+  "created_utc": "20261029T013345322644Z",
+  "status": "success",
+  "returncode": 0,
+  "server_paths": {
+    "CSV": "C:\\Users\\m3igu\\fl-redes-moveis\\results\\flower_mlp\\validation_by_round.csv",
+    "Final model": "C:\\Users\\m3igu\\fl-redes-moveis\\results\\flower_mlp\\global_model.npz"
+  }
+}

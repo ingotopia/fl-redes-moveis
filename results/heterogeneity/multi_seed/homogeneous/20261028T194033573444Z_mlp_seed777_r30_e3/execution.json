@@ -1,0 +1,31 @@
+{
+  "scenario": "homogeneous",
+  "model": "mlp",
+  "dataset_seed": 777,
+  "train_seed": 42,
+  "model_seed": 42,
+  "rounds": 30,
+  "local_epochs": 3,
+  "learning_rate": 0.001,
+  "batch_size": 128,
+  "station_means": {
+    "BS1": 4.0,
+    "BS2": 4.0,
+    "BS3": 4.0
+  },
+  "python_executable": "c:\\Users\\m3igu\\.venv-fl-redes\\Scripts\\python.exe",
+  "timestamp_utc": "20261028T194033573444Z",
+  "command": [
+    "c:\\Users\\m3igu\\.venv-fl-redes\\Scripts\\flwr.exe",
+    "run",
+    ".",
+    "local-in-memory",
+    "--federation-config",
+    "num-supernodes=3 client-resources-num-cpus=1",
+    "--run-config",
+    "model=\"mlp\" scenario=\"homogeneous\" dataset-seed=777 num-server-rounds=30 local-epochs=3 learning-rate=0.001",
+    "--stream"
+  ],
+  "status": "success",
+  "returncode": 0
+}

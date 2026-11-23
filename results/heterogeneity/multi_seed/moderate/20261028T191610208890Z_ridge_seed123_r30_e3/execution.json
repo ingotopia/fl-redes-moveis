@@ -1,0 +1,31 @@
+{
+  "scenario": "moderate",
+  "model": "ridge",
+  "dataset_seed": 123,
+  "train_seed": 42,
+  "model_seed": 42,
+  "rounds": 30,
+  "local_epochs": 3,
+  "learning_rate": 0.01,
+  "batch_size": 128,
+  "station_means": {
+    "BS1": 3.0,
+    "BS2": 4.0,
+    "BS3": 5.0
+  },
+  "python_executable": "c:\\Users\\m3igu\\.venv-fl-redes\\Scripts\\python.exe",
+  "timestamp_utc": "20261028T191610208890Z",
+  "command": [
+    "c:\\Users\\m3igu\\.venv-fl-redes\\Scripts\\flwr.exe",
+    "run",
+    ".",
+    "local-in-memory",
+    "--federation-config",
+    "num-supernodes=3 client-resources-num-cpus=1",
+    "--run-config",
+    "model=\"ridge\" scenario=\"moderate\" dataset-seed=123 num-server-rounds=30 local-epochs=3 learning-rate=0.01",
+    "--stream"
+  ],
+  "status": "success",
+  "returncode": 0
+}

@@ -1,0 +1,29 @@
+{
+  "status": "success",
+  "scenario": "linear",
+  "model": "ridge",
+  "seed": 202,
+  "rounds": 30,
+  "local_epochs": 3,
+  "gamma": 0.9,
+  "train_seed": 42,
+  "model_seed": 42,
+  "flower_version": "1.40.0",
+  "command": [
+    "c:\\Users\\m3igu\\.venv-fl-redes\\Scripts\\flwr.exe",
+    "run",
+    ".",
+    "manual-local",
+    "--federation-config",
+    "num-supernodes=3 client-resources-num-cpus=1",
+    "--run-config",
+    "model=\"ridge\" num-server-rounds=30 local-epochs=3 learning-rate=0.01 dataset-seed=202 train-seed=42 model-seed=42 data-generator=\"linear\" nonlinear-gamma=0.9",
+    "--stream"
+  ],
+  "generated_utc": "2026-11-14T23:48:27.953545+00:00",
+  "evaluation": "validation_only",
+  "data_type": "synthetic",
+  "test_used": false,
+  "exit_code": 0,
+  "final_mae": 1.625185185185185
+}

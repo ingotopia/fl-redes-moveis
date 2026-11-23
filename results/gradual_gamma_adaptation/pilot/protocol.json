@@ -1,0 +1,34 @@
+{
+  "experiment": "14b_gradual_gamma_adaptation",
+  "pilot": true,
+  "seeds": [
+    42
+  ],
+  "total_ttis_per_user": 5000,
+  "used_training_TTIs": 3500,
+  "used_validation_TTIs": 300,
+  "test_accessed": false,
+  "phase_a_source": "C:\\Users\\m3igu\\fl-redes-moveis\\results\\gradual_gamma_drift\\full\\validation_forecasts.csv",
+  "gamma_schedule": "0 -> 1 gradually over 750 validation TTIs (Phase A realised series)",
+  "flower_version": "1.40.0",
+  "initial_flower_rounds": 30,
+  "additional_rounds_per_update": 5,
+  "local_epochs": 3,
+  "update_window_TTIs": 150,
+  "incremental_data_only": true,
+  "base_stations": [
+    "BS1",
+    "BS2",
+    "BS3"
+  ],
+  "fedavg_weight_key": "num-examples",
+  "source_digest": "a97fa9ce7cbe36136d8117d918fe5535fe4a7ab0098d3f5604a6c4c34dd840f7",
+  "statistical_refits": true,
+  "limitations": [
+    "simulation, not deployment",
+    "five or fewer independent seeds",
+    "update tuning remains exploratory",
+    "generator changes variance and autocorrelation",
+    "no comparison of multiple update budgets yet"
+  ]
+}

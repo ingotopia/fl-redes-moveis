@@ -1,0 +1,36 @@
+{
+  "status": "success",
+  "signature": {
+    "app_digest": "a97fa9ce7cbe36136d8117d918fe5535fe4a7ab0098d3f5604a6c4c34dd840f7",
+    "seed": 7,
+    "model": "ridge",
+    "window": 2,
+    "initial_sha256": "4be11eb18c28753bfa46a527debab988ea385feec7dc327c014eccc726f06dc9",
+    "local_data_sha256": {
+      "BS1": "3c43aa2eddafeb7801b7b7ad386313106acafaff644cc80f175d85c54d892691",
+      "BS2": "17e874cdb97a4493248ea1b55e2acf021ed38c45d6fb3861b0c11df3360fd748",
+      "BS3": "b408b0387def0b4c6317f7fae09501d47554e1975042651510d00af83c24413d"
+    },
+    "rounds": 5,
+    "local_epochs": 3,
+    "learning_rate": 0.01,
+    "weighting": "num-examples",
+    "three_supernodes": true,
+    "window_samples_per_bs": 450
+  },
+  "command": [
+    "c:\\Users\\m3igu\\.venv-fl-redes\\Scripts\\flwr.exe",
+    "run",
+    ".",
+    "local",
+    "--federation-config",
+    "num-supernodes=3 client-resources-num-cpus=1",
+    "--run-config",
+    "model=\"ridge\" num-server-rounds=5 local-epochs=3 learning-rate=0.01 phase14b-seed=7 phase14b-window=2 phase14b-data-root=\"C:/Users/m3igu/fl-redes-moveis/results/gradual_gamma_adaptation/local_window_data\" phase14b-initial-checkpoint=\"C:/Users/m3igu/fl-redes-moveis/results/gradual_gamma_adaptation/runs/seed_7/ridge/update_after_window_1/global_model.npz\" phase14b-output-checkpoint=\"C:/Users/m3igu/fl-redes-moveis/results/gradual_gamma_adaptation/runs/seed_7/ridge/update_after_window_2/global_model.npz\"",
+    "--stream"
+  ],
+  "started_utc": "2026-11-19T19:46:03.170352+00:00",
+  "finished_utc": "2026-11-19T19:48:10.360126+00:00",
+  "exit_code": 0,
+  "output_sha256": "9db7fc55fc528cf61fec390fde3cad0acbfaa8061f4343b28e44b68cb3706264"
+}

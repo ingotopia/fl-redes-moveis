@@ -1,0 +1,33 @@
+{
+  "experiment": "14_gradual_gamma_drift_phase_A",
+  "mode": "pilot",
+  "seeds": [
+    42
+  ],
+  "base_stations": [
+    "BS1",
+    "BS2",
+    "BS3"
+  ],
+  "users_per_station": 3,
+  "train_ttis_per_user": 3500,
+  "validation_ttis_per_user": 750,
+  "drift_test_targets_generated": false,
+  "test_targets_accessed": false,
+  "gamma_training": 0.0,
+  "gamma_validation": "linear ramp from 0 at TTI 3501 to 1 at TTI 4250",
+  "window_size": 5,
+  "validation_segment_length": 150,
+  "flower_training_performed": false,
+  "flower_models": "frozen, pretrained at fixed gamma=0, 30 rounds and 3 local epochs",
+  "adaptive_fl_implemented": false,
+  "ingarch": "training-only cached fixed gamma=0 fits, no online refitting",
+  "oracle": "non-operational known true intensity",
+  "comparability": "stationary control and gradual drift share training observations and base RNG seeds",
+  "limitations": [
+    "five or fewer synthetic seeds",
+    "variance/autocorrelation change with gamma",
+    "no FL adaptation assessed",
+    "no deployed-network claims"
+  ]
+}

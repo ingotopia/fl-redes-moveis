@@ -1,0 +1,31 @@
+{
+  "scenario": "homogeneous",
+  "model": "ridge",
+  "rounds": 30,
+  "local_epochs": 3,
+  "learning_rate": 0.01,
+  "dataset_seed": 42,
+  "train_seed": 42,
+  "model_seed": 42,
+  "station_means": {
+    "BS1": 4.0,
+    "BS2": 4.0,
+    "BS3": 4.0
+  },
+  "flower_version": "1.40.0",
+  "python_executable": "c:\\Users\\m3igu\\.venv-fl-redes\\Scripts\\python.exe",
+  "created_utc": "20261028T165034513389Z",
+  "command": [
+    "c:\\Users\\m3igu\\.venv-fl-redes\\Scripts\\flwr.exe",
+    "run",
+    ".",
+    "local-in-memory",
+    "--federation-config",
+    "num-supernodes=3 client-resources-num-cpus=1",
+    "--run-config",
+    "model=\"ridge\" scenario=\"homogeneous\" num-server-rounds=30 local-epochs=3 learning-rate=0.01",
+    "--stream"
+  ],
+  "status": "success",
+  "returncode": 0
+}
