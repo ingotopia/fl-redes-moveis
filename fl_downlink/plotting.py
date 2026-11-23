@@ -97,6 +97,15 @@ SCENARIO_STYLES: Mapping[str, dict] = {
     "abrupt": _style(3, "Abrupt change"),
 }
 
+#: Arrival sources of the buffer simulation (notebook 18). The project traffic keeps the
+#: colours of its scenarios; validated as a set (all pairs) with the dataviz palette checker.
+ARRIVAL_SOURCE_STYLES: Mapping[str, dict] = {
+    "constant": _style(2, "Constant rate"),
+    "poisson": _style(4, "Poisson"),
+    "project_stationary": _style(0, "Project traffic, stationary"),
+    "project_abrupt": _style(3, "Project traffic, abrupt change"),
+}
+
 USER_STYLES: Mapping[int, dict] = {
     1: _style(0, "User 1"), 2: _style(1, "User 2"), 3: _style(2, "User 3"),
 }

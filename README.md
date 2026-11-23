@@ -26,7 +26,7 @@ Stage II mixed-integer linear programme (MILP, IBM ILOG CPLEX) will act.
 | Path | Content |
 |---|---|
 | `pytorchexample/` | Frozen Flower application: data generators (`data/`), Ridge and MLP models (`models/`), `task.py`, `client_app.py`, `server_app.py`, `metrics.py`. |
-| `fl_downlink/` | Stage I completion toolkit (configuration, provenance, checkpoints, audits, metrics, multi-step forecasting, buffer simulator, plotting style). |
+| `fl_downlink/` | Stage I completion toolkit (configuration, provenance, checkpoints, audits, metrics, multi-step forecasting, buffer simulator, rolling-horizon loop, plotting style). |
 | `notebooks/` | Experiments 01–16 (historical, documented, code and outputs unchanged), 17 (multi-step forecasting) and 18 (buffer simulation). Index: [docs/notebooks.md](docs/notebooks.md). |
 | `results/` | Historical outputs (checkpoints, metrics, logs; never edited) and new Stage I outputs in clearly named folders. Index: [results/README.md](results/README.md). |
 | `figures/` | Figures regenerated from stored results with the shared style. |
@@ -82,7 +82,12 @@ interrupted runs: [docs/running-experiments.md](docs/running-experiments.md).
   models' recursions drift towards the federation-wide traffic level
   (about 3.9 packets/TTI), so their forecasts become biased by station
   (updated MLP at h = 3: about +1.1 packets/TTI in BS1 and −1.3 in BS3).
-* The buffer simulator for Stage II is documented in notebook 18.
+* The buffer simulator for Stage II (notebook 18) satisfies its constraints
+  exactly in 1,920 runs. At the same mean load the project's INGARCH traffic
+  loses about 2–2.7 times as many packets as Poisson traffic with small
+  buffers (ρ = 0.95), and the abrupt change raises losses from 6.2 % to
+  9.4 % without changing the mean load; simple scheduling rules differ more
+  in which user loses packets than in the total.
 
 All numbers are exploratory (five synthetic seeds); limitations are discussed
 in each notebook and in [docs/methodology.md](docs/methodology.md).

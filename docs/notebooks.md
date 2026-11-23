@@ -27,7 +27,7 @@ Markdown cells. Notebooks 17 and 18 are new in the Stage I completion.
 | 15B | `15b_abrupt_gamma_adaptation.ipynb` | Federated adaptation after the abrupt change (saved without outputs) | **yes (strict cache)** | `results/abrupt_gamma_adaptation/` |
 | 16 | `16_stationary_updated_control.ipynb` | Same update protocol on the stationary control; extra benefit under change | **yes (strict cache)** | `results/stationary_gamma_adaptation/` |
 | 17 | `17_multi_step_forecasting.ipynb` | How do errors evolve from one to three TTIs ahead? | no | `results/multi_step_forecasting/` |
-| 18 | `18_buffer_simulation.ipynb` | Queue occupancy, transmission and drops under simple policies; forecast–simulator interface | no | `results/buffer_simulation/` |
+| 18 | `18_buffer_simulation.ipynb` | How do losses and delays respond to load, buffer size, arrival variability and simple rules? Rolling-horizon interface check | no | `results/buffer_simulation/` |
 
 Notes:
 

@@ -40,7 +40,7 @@ failed or incompatible attempts and are not results.
 |---|---|---|
 | `stage1_audit/` | `scripts/audit_flower_runs.py` | per-run participation and integrity audit of experiments 13, 14b, 15b and 16 |
 | `multi_step_forecasting/` | notebook 17 | three-step forecasts (optimiser and evaluation tables), metrics by horizon, consistency checks (files below) |
-| `buffer_simulation/` | notebook 18 | simulator scenarios, policy summaries, sensitivity tables, integration check |
+| `buffer_simulation/` | notebook 18 | simulation design, run and per-user summaries, checks, interface check (files below) |
 
 ### `multi_step_forecasting/` (notebook 17)
 
@@ -58,3 +58,16 @@ failed or incompatible attempts and are not results.
 The realised arrivals are kept in a separate file so that nothing the
 optimiser reads can contain them, and so that the 2.4 million forecasts are
 not stored twice.
+
+### `buffer_simulation/` (notebook 18)
+
+| File | Content |
+|---|---|
+| `design.csv` | Capacity, buffer sizes, planning rates and realised loads for each (seed, station, load, buffer size) |
+| `run_summaries.csv` | One row per run (1,920): operational metrics and the result of every consistency check |
+| `user_summaries.csv` | One row per run and user: arrivals, transmissions, drops, queues and delays |
+| `pooled_summary.csv`, `per_user_policy_comparison.csv` | Metrics pooled over the 15 base stations |
+| `burst_overflow_low_load.csv`, `change_effect.csv`, `dispersion_by_period.csv` | Analyses of losses at low load and around the abrupt change |
+| `consistency_checks.csv`, `saturation_check.csv` | Checks of section 7 of the notebook |
+| `interface_check_epochs.csv`, `interface_checks.csv` | Closed-loop record and checks of the rolling-horizon interface (forecasts from `multi_step_forecasting/`) |
+| `manifest.json` | Versions, design constants, protocol digests, row counts and SHA-256 of every file above, and of the forecast file used |

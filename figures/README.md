@@ -24,7 +24,7 @@ python scripts/regenerate_figures.py 06 16     # selected experiments
 | `15a/`, `15b/` | Frozen penalty by window (abrupt); update gain by window | `results/abrupt_gamma_drift/full/`, `results/abrupt_gamma_adaptation/full/` |
 | `16/` | Gains abrupt vs stationary; extra benefit with 95 % CI | `results/stationary_gamma_adaptation/full/` (interval recomputed and checked against the stored summary) |
 | `17/` | MAE and RMSE by horizon; forecasts around the abrupt change (seed 42, BS3 user 3); station bias at h = 1 and h = 3 | written by notebook 17 from `results/multi_step_forecasting/` |
-| `18/` | Buffer simulation | written by notebook 18 |
+| `18/` | Drop rate and delay versus load; per-user drop rate and delay by rule; queues and per-interval flows (seed 42, BS3); rolling-horizon interface check | written by notebook 18 from `results/buffer_simulation/` |
 
 The figures embedded in the historical notebooks are kept as executed; these
 files are the standardised versions for reports and the dissertation.

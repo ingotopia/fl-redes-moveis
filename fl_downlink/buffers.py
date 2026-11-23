@@ -430,6 +430,50 @@ def summarise(trace: SimulationTrace, config: BufferConfig) -> dict[str, float]:
     }
 
 
+def queue_time_identity_residual(trace: SimulationTrace) -> int:
+    """Discrete Little's law: ``sum_t Q_t`` minus the epochs packets spent queued; must be zero.
+
+    A packet with arrival label ``a`` served in interval ``k`` is counted in
+    ``Q`` at epochs ``a, ..., k``, i.e. ``delay + 1`` times; a packet still
+    queued after the last interval is counted ``age`` times. The identity ties
+    the measured delays to the queue lengths exactly, over any run.
+    """
+
+    occupancy = int(trace.queue[:-1].sum())
+    served = sum((delay + 1) * packets for counts in trace.delay_counts for delay, packets in counts.items())
+    censored = sum(int(ages.sum()) for ages in trace.censored_ages)
+    return occupancy - served - censored
+
+
+def summarise_users(trace: SimulationTrace, config: BufferConfig,
+                    user_ids: Sequence[int] | None = None) -> list[dict[str, float]]:
+    """Per-user metrics of one run (``user_ids`` label the users; default 1..U)."""
+
+    labels = tuple(range(1, config.n_users + 1)) if user_ids is None else tuple(user_ids)
+    if len(labels) != config.n_users:
+        raise ValueError("One label per user is required.")
+    rows = []
+    for index, label in enumerate(labels):
+        arrived = int(trace.arrivals[:, index].sum())
+        dropped = int(trace.dropped[:, index].sum())
+        mean_delay, p95_delay, measured = _delay_statistics(trace.delay_counts[index])
+        rows.append({
+            "user_id": label,
+            "buffer_capacity": int(config.buffer_capacity[index]),
+            "arrived": arrived,
+            "transmitted": int(trace.served[:, index].sum()),
+            "dropped": dropped,
+            "drop_rate": dropped / arrived if arrived else float("nan"),
+            "mean_queue": float(trace.queue[1:, index].mean()),
+            "max_queue": int(trace.queue[1:, index].max()),
+            "mean_delay_tti": mean_delay,
+            "p95_delay_tti": p95_delay,
+            "delayed_packets_measured": measured,
+            "packets_queued_at_end": int(trace.queue[-1, index]),
+        })
+    return rows
+
+
 # ---------------------------------------------------------------------------
 # Several base stations
 # ---------------------------------------------------------------------------

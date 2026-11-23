@@ -1,0 +1,9 @@
+check,passed,detail
+controller received the forecasts issued at its own epoch,True,90 decisions
+"forecast targets are t+1, t+2, t+3",True,
+realised arrivals applied after the decision at t are those of TTI t+1 (the h = 1 target),True,
+forecasts match the base station and user of each buffer,True,810 values compared with the optimiser file
+controller saw the simulator's real queue (including at the hand-over),True,"hand-over queues BS1 [2, 2, 0]; BS2 [5, 1, 3]; BS3 [2, 12, 9]"
+controller inputs contain no realised arrivals,True,"context fields ['capacity', 'config', 'forecasts', 'state']; ForecastProvider refuses the evaluation table"
+decisions before epoch 3885 unchanged when realised arrivals from TTI 3885 on are altered,True,the alteration does change later queues
+closed-loop runs obey conservation and the queue-time identity,True,3 base stations x 30 epochs

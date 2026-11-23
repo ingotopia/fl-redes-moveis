@@ -202,6 +202,33 @@ policies (fixed priority, round-robin, longest queue first, static equal
 share) provide operational references for the Stage II MILP; they are not
 meant to show the superiority of any strategy.
 
+**Exact checks.** Besides bounds and per-user packet conservation, every run
+must satisfy a discrete Little's law: summed over the decision epochs,
+$\sum_t \sum_u Q_{u,t}$ equals $\sum (\text{delay} + 1)$ over transmitted
+packets plus the ages of packets still queued
+(`fl_downlink.buffers.queue_time_identity_residual`). Work-conserving rules
+must never leave capacity idle while packets wait, and with constant
+arrivals above capacity the drop rate must reach $1 - C/\Lambda$ once buffers
+are full.
+
+**Design of notebook 18.** For each of the 15 (seed, station) pairs,
+capacity and buffer sizes are derived from the training means only:
+$C = \operatorname{round}(\sum_u \lambda_u / \rho)$ for
+$\rho \in \{0.30, 0.60, 0.95, 1.20\}$ and $B_u = \lceil k \lambda_u \rceil$ with
+$k \in \{2, 20\}$ TTIs. Constant-rate, Poisson and the project's validation
+traffic (stationary and abrupt scenarios) share the planning rates, so at a
+given load they differ in variability and serial dependence.
+
+**Rolling-horizon loop (interface for Stage II).**
+`fl_downlink.rolling_horizon.run_rolling_horizon` fixes the information flow:
+at epoch $t$ it reads $Q_t$ from the simulator, obtains the forecasts issued
+at origin $t$ for $t+1, \dots, t+H$ from `ForecastProvider`, gives a
+controller only the state, the forecasts, the parameters and the capacity
+(`DecisionContext`), and then applies the decision with the realised
+arrivals of TTI $t+1$, read from a separate source the controller never sees.
+A MILP plugs in as a controller; decisions that violate a constraint are
+rejected, not corrected.
+
 ## 8. Hybrid architecture (proposal, not implemented)
 
 The supervisor proposed that each base station may use either its local MLP or

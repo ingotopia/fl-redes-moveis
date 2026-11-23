@@ -149,3 +149,38 @@ def test_network_simulator_advances_stations_together():
     outcomes = net.step({"BS1": [0, 0, 0], "BS2": [0, 0, 0]}, {"BS1": [1, 2, 3], "BS2": [0, 0, 1]})
     np.testing.assert_array_equal(outcomes["BS1"].queue_after, [1, 2, 3])
     assert set(net.states()) == {"BS1", "BS2"} and net.states()["BS2"].tti == 1
+
+
+@pytest.mark.parametrize("policy", b.STANDARD_POLICIES, ids=lambda p: p.name)
+@pytest.mark.parametrize("load", [0.5, 1.4])
+def test_queue_time_identity_is_exact(policy, load):
+    # sum_t Q_t = sum over served packets of (delay + 1) + ages of packets still queued
+    cfg = b.BufferConfig(n_users=3, buffer_capacity=(6, 12, 4), service_capacity=6)
+    arrivals = b.poisson_arrivals(np.array([0.2, 0.3, 0.5]) * 6 * load, 400, seed=11)
+    trace = b.simulate(cfg, policy, arrivals, initial_queue=[3, 0, 4], start_tti=50)
+    assert b.queue_time_identity_residual(trace) == 0
+
+
+def test_queue_time_identity_by_hand():
+    cfg = b.BufferConfig(n_users=1, buffer_capacity=(10,), service_capacity=1)
+    trace = b.simulate(cfg, b.FixedPriorityPolicy(order=(0,)), np.array([[2], [0], [0]]))
+    # Q = 0, 2, 1, 0 at epochs 0..3; delays 0 and 1 -> (0 + 1) + (1 + 1) = 3 = 0 + 2 + 1
+    assert trace.queue[:-1].sum() == 3 and b.queue_time_identity_residual(trace) == 0
+    censored = b.simulate(cfg, b.FixedPriorityPolicy(order=(0,)), np.array([[3], [0]]))
+    # epochs 0..1 hold 0 + 3 packets; one served with delay 0 (counts 1), two still queued with age 1 each
+    assert b.queue_time_identity_residual(censored) == 0
+
+
+def test_user_summaries_add_up_to_the_totals():
+    cfg = b.BufferConfig(n_users=3, buffer_capacity=(4, 8, 3), service_capacity=5)
+    arrivals = b.poisson_arrivals([1.0, 2.0, 3.0], 300, seed=2)
+    trace = b.simulate(cfg, b.FixedPriorityPolicy(), arrivals)
+    users = b.summarise_users(trace, cfg, user_ids=(1, 2, 3))
+    total = b.summarise(trace, cfg)
+    assert [u["user_id"] for u in users] == [1, 2, 3]
+    for key in ("arrived", "transmitted", "dropped", "packets_queued_at_end"):
+        assert sum(u[key] for u in users) == total[key]
+    for u, capacity in zip(users, cfg.buffer_capacity):
+        assert u["buffer_capacity"] == capacity and u["max_queue"] <= capacity
+        assert u["drop_rate"] == pytest.approx(u["dropped"] / u["arrived"])
+    assert users[2]["drop_rate"] > users[0]["drop_rate"]  # the lowest-priority user loses most
