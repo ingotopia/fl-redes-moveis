@@ -204,7 +204,8 @@ def save_figure(fig, stem: Path | str, *, formats: Iterable[str] = ("pdf", "png"
     written = []
     for fmt in formats:
         path = stem.with_suffix(f".{fmt}")
-        metadata = {"Creator": "fl_downlink.plotting"} if fmt == "pdf" else None
+        # No creation date in PDFs, so that an unchanged figure gives identical bytes on re-execution.
+        metadata = {"Creator": "fl_downlink.plotting", "CreationDate": None} if fmt == "pdf" else None
         fig.savefig(path, dpi=dpi if fmt != "pdf" else None, metadata=metadata)
         written.append(path)
     if data is not None:

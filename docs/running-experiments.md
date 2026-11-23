@@ -8,8 +8,8 @@ All commands assume the activated WSL2 environment of
 | Task | Command | Trains? | Typical time (CPU) |
 |---|---|---|---|
 | Environment and frozen-protocol check | `python scripts/check_environment.py` | no | seconds |
-| Unit tests | `python -m pytest tests/unit` | no | ~10 s |
-| Unit + integration tests | `python -m pytest` | no | ~15 s (+ PyTorch-only checks in WSL2) |
+| Unit tests | `python -m pytest tests/unit` | no | ~10 s (110 tests) |
+| Unit + integration tests | `python -m pytest` | no | ~20 s (156 tests; 8 need PyTorch and run in WSL2) |
 | Provenance of historical artefacts | `python scripts/verify_provenance.py` | no | seconds |
 | Flower participation audit (13, 14b, 15b, 16) | `python scripts/audit_flower_runs.py` | no | seconds |
 | Regenerate standardised figures | `python scripts/regenerate_figures.py` | no | < 1 min |
