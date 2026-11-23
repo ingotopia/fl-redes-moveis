@@ -1,75 +1,98 @@
----
-tags: [quickstart, vision, fds]
-dataset: [CIFAR-10]
-framework: [torch, torchvision]
----
+# Federated forecasting of downlink packet arrivals
 
-# Federated Learning with PyTorch and Flower (Quickstart Example)
+Research code for **Stage I** of a study on forecasting packet arrivals to the
+downlink buffers of mobile base stations with horizontal federated learning.
+Three simulated base stations (BS1–BS3), each serving three users, train shared
+Ridge and multilayer-perceptron (MLP) forecasters with sample-weighted FedAvg
+(McMahan et al., 2017) in [Flower](https://flower.ai/). Arrivals are synthetic
+counts from linear and nonlinear Poisson INGARCH(1,1) processes, including
+gradual and abrupt changes of the traffic dynamics.
 
-This introductory example to Flower uses PyTorch, but deep knowledge of PyTorch is not necessarily required to run the example. However, it will help you understand how to adapt Flower to your use case. Running this example in itself is quite easy. This example uses [Flower Datasets](https://flower.ai/docs/datasets/) to download, partition and preprocess the CIFAR-10 dataset.
+Stage I is complete: notebooks 01–16 hold the historical experiments,
+notebook 17 extends the forecasters to three transmission time intervals
+(TTIs), and notebook 18 provides the discrete buffer simulator on which the
+Stage II mixed-integer linear programme (MILP, IBM ILOG CPLEX) will act.
 
-## Set up the project
+> **Frozen protocol.** `pyproject.toml` and every file in `pytorchexample/`
+> are kept byte-identical to the versions that produced the historical
+> results. Notebooks 13, 14b and 15b hash those bytes to decide whether a
+> cached Flower run can be reused; editing them (even a comment) would make
+> those notebooks retrain on re-execution. New code lives in `fl_downlink/`.
+> `tests/integration/test_historical_provenance.py` fails if a frozen file
+> changes. Details: [docs/reproducibility.md](docs/reproducibility.md).
 
-### Fetch the app
+## Repository layout
 
-Install Flower:
+| Path | Content |
+|---|---|
+| `pytorchexample/` | Frozen Flower application: data generators (`data/`), Ridge and MLP models (`models/`), `task.py`, `client_app.py`, `server_app.py`, `metrics.py`. |
+| `fl_downlink/` | Stage I completion toolkit (configuration, provenance, checkpoints, audits, metrics, multi-step forecasting, buffer simulator, plotting style). |
+| `notebooks/` | Experiments 01–16 (historical, documented, code and outputs unchanged), 17 (multi-step forecasting) and 18 (buffer simulation). Index: [docs/notebooks.md](docs/notebooks.md). |
+| `results/` | Historical outputs (checkpoints, metrics, logs; never edited) and new Stage I outputs in clearly named folders. Index: [results/README.md](results/README.md). |
+| `figures/` | Figures regenerated from stored results with the shared style. |
+| `scripts/` | Command-line tools: audits, provenance checks, environment check, figure regeneration. |
+| `tests/` | `unit/` (fast, no data) and `integration/` (read stored artefacts; no training). |
+| `provenance/` | SHA-256 manifests of historical artefacts and the recorded protocol digests. |
+| `requirements/` | Extra packages and the exact WSL2 environment record. |
+| `docs/` | Installation, running experiments, methodology, troubleshooting, reproducibility, Stage II preparation and the refactoring report. |
+| `smoke_test_fl.py`, `instalar_experimento_10.py` | Legacy root scripts kept because notebooks 06 and 10 execute them. |
 
-```shell
-pip install flwr
-```
+## Technologies
 
-Fetch the app:
+Python 3.11 in a `uv`-managed virtual environment on Ubuntu (WSL2), Flower 1.40
+with the Ray-based simulation engine, PyTorch 2.10 (CPU), NumPy, SciPy,
+scikit-learn, pandas and Matplotlib. Exact versions:
+[requirements/wsl2-environment-2026-11-23.txt](requirements/wsl2-environment-2026-11-23.txt).
 
-```shell
-flwr new @flwrlabs/quickstart-pytorch
-```
-
-This will create a new directory called `quickstart-pytorch` with the following structure:
-
-```shell
-quickstart-pytorch
-├── pytorchexample
-│   ├── __init__.py
-│   ├── client_app.py   # Defines your ClientApp
-│   ├── server_app.py   # Defines your ServerApp
-│   └── task.py         # Defines your model, training and data loading
-├── pyproject.toml      # Project metadata like dependencies and configs
-└── README.md
-```
-
-### Install dependencies and project
-
-Install the dependencies defined in `pyproject.toml` as well as the `pytorchexample` package.
-
-```bash
-pip install -e .
-```
-
-## Run the project
-
-You can run your Flower project in both _simulation_ and _deployment_ mode without making changes to the code. If you are starting with Flower, we recommend you using the _simulation_ mode as it requires fewer components to be launched manually. By default, `flwr run` will make use of the Simulation Engine.
-
-### Run with the Simulation Engine
-
-> [!TIP]
-> This example runs faster when the `ClientApp`s have access to a GPU. Check the [Simulation Engine documentation](https://flower.ai/docs/framework/how-to-run-simulations.html) to learn more about Flower simulations and how to optimize them.
+## Quick start (Ubuntu / WSL2)
 
 ```bash
-# Run with the default federation (CPU only)
-flwr run .  --stream
+cd ~/fl-redes-moveis
+source .venv/bin/activate                        # environment from docs/installation.md
+uv pip install -r requirements/stage1-extras.txt # pandas, matplotlib, ipykernel, pytest
+python scripts/check_environment.py              # versions + frozen-protocol digests
+python -m pytest                                 # unit and integration tests (no training)
+python scripts/audit_flower_runs.py              # read-only Flower participation audit
 ```
 
-You can also override some of the settings for your `ClientApp` and `ServerApp` defined in `pyproject.toml`. For example:
+Do **not** run `uv sync` in this stage: it removes packages that are not
+declared in the frozen `pyproject.toml` (pandas, Matplotlib, ipykernel,
+pytest). Use `uv run --no-sync ...` or the activated environment.
 
-```bash
-flwr run . --run-config "num-server-rounds=5 learning-rate=0.05"  --stream
-```
+Quick checks versus full experiments, Flower commands and recovery of
+interrupted runs: [docs/running-experiments.md](docs/running-experiments.md).
 
-> [!TIP]
-> For a more detailed walk-through check our [quickstart PyTorch tutorial](https://flower.ai/docs/framework/tutorial-quickstart-pytorch.html)
+## Main findings so far (validation data only; the test partition is untouched)
 
-### Run with the Deployment Engine
+* One-step validation MAE (seed 42): the training-fitted INGARCH benchmark
+  (1.465 packets/TTI) remains ahead of Ridge FedAvg (1.567) and MLP FedAvg
+  (1.585); see notebook 08.
+* Under nonlinear feedback (γ = 0.90) the mean Flower ranking reverses (MLP
+  1.552 vs Ridge 1.571 over five seeds; the paired change favoured the MLP in
+  every seed), yet both remain above the nonlinear INGARCH benchmark (1.467);
+  see notebooks 10–13.
+* Federated updates after an abrupt change gave the MLP an additional MAE
+  reduction of +0.024 packets relative to a matched stationary control
+  (95 % CI 0.006–0.042, five seeds; notebook 16).
+* Recursive three-step forecasts and the buffer simulator are documented in
+  notebooks 17 and 18.
 
-Follow this [how-to guide](https://flower.ai/docs/framework/how-to-run-flower-with-deployment-engine.html) to run the same app in this example but with Flower's Deployment Engine. After that, you might be intersted in setting up [secure TLS-enabled communications](https://flower.ai/docs/framework/how-to-enable-tls-connections.html) and [SuperNode authentication](https://flower.ai/docs/framework/how-to-authenticate-supernodes.html) in your federation.
+All numbers are exploratory (five synthetic seeds); limitations are discussed
+in each notebook and in [docs/methodology.md](docs/methodology.md).
 
-If you are already familiar with how the Deployment Engine works, you may want to learn how to run it using Docker. Check out the [Flower with Docker](https://flower.ai/docs/framework/docker/index.html) documentation.
+## Documentation
+
+* [Installation (Ubuntu / WSL2, Python 3.11, uv)](docs/installation.md)
+* [Running experiments](docs/running-experiments.md)
+* [Methodology](docs/methodology.md)
+* [Troubleshooting (Flower, Ray, Windows history)](docs/troubleshooting.md)
+* [Reproducibility and provenance](docs/reproducibility.md)
+* [Notebook index](docs/notebooks.md)
+* [Preparation of Stage II (MILP with CPLEX)](docs/next-stage-milp.md)
+* [Technical report of the Stage I refactoring](docs/refactoring-report.md)
+
+## Licence
+
+Research software; all rights reserved (see `LICENSE`). The INGARCH simulator
+and estimator are adapted from Diogo Ribeiro's *count-time-series* project
+(Apache-2.0); the attribution is kept in `pytorchexample/data/ingarch.py`.
