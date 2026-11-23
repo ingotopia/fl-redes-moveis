@@ -135,8 +135,9 @@ def style_rc(*, usetex: bool = False, base_size: float = 8.0) -> dict:
         "lines.linewidth": 1.5,
         "lines.markersize": 4.5,
         "errorbar.capsize": 2.5,
-        "axes.prop_cycle": mpl.cycler(color=list(CATEGORICAL_ORDER), linestyle=list(LINE_STYLES),
-                                      marker=list(MARKERS)),
+        # Colour and line style cycle together; markers are added explicitly through the
+        # style registries so that dense time series are not cluttered.
+        "axes.prop_cycle": mpl.cycler(color=list(CATEGORICAL_ORDER), linestyle=list(LINE_STYLES)),
         "figure.dpi": 110,
         "savefig.dpi": 300,
         "savefig.bbox": "tight",
@@ -204,10 +205,13 @@ def save_figure(fig, stem: Path | str, *, formats: Iterable[str] = ("pdf", "png"
     return written
 
 
-def legend_below(ax_or_fig, ncol: int = 3, **kwargs):
-    """Legend in a single band under the plot area (keeps the data region uncluttered)."""
+def legend_below(fig, ncol: int = 3, **kwargs):
+    """Single legend band below all axes (constrained layout reserves the space)."""
 
-    target = ax_or_fig
-    handles, labels = (target.get_legend_handles_labels() if hasattr(target, "get_legend_handles_labels")
-                       else target.axes[0].get_legend_handles_labels())
-    return target.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=ncol, **kwargs)
+    handles, labels = [], []
+    for ax in fig.axes:
+        for handle, label in zip(*ax.get_legend_handles_labels()):
+            if label not in labels and not label.startswith("_"):
+                handles.append(handle)
+                labels.append(label)
+    return fig.legend(handles, labels, loc="outside lower center", ncol=ncol, **kwargs)
