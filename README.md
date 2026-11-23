@@ -74,8 +74,15 @@ interrupted runs: [docs/running-experiments.md](docs/running-experiments.md).
 * Federated updates after an abrupt change gave the MLP an additional MAE
   reduction of +0.024 packets relative to a matched stationary control
   (95 % CI 0.006–0.042, five seeds; notebook 16).
-* Recursive three-step forecasts and the buffer simulator are documented in
-  notebooks 17 and 18.
+* Three TTIs ahead (notebook 17, recursive forecasts from the stored
+  checkpoints) every dynamic forecaster loses accuracy: from h = 1 to h = 3
+  the MAE rises by 7–12 % for INGARCH and 15–19 % for the updated MLP.
+  INGARCH stays best at every horizon, and at h = 3 the per-user historical
+  mean beats both federated models in all three scenarios. The shared
+  models' recursions drift towards the federation-wide traffic level
+  (about 3.9 packets/TTI), so their forecasts become biased by station
+  (updated MLP at h = 3: about +1.1 packets/TTI in BS1 and −1.3 in BS3).
+* The buffer simulator for Stage II is documented in notebook 18.
 
 All numbers are exploratory (five synthetic seeds); limitations are discussed
 in each notebook and in [docs/methodology.md](docs/methodology.md).

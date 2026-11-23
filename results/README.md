@@ -39,5 +39,22 @@ failed or incompatible attempts and are not results.
 | Folder | Produced by | Content |
 |---|---|---|
 | `stage1_audit/` | `scripts/audit_flower_runs.py` | per-run participation and integrity audit of experiments 13, 14b, 15b and 16 |
-| `multi_step_forecasting/` | notebook 17 | three-step forecasts (optimiser and evaluation tables), metrics by horizon, consistency checks |
+| `multi_step_forecasting/` | notebook 17 | three-step forecasts (optimiser and evaluation tables), metrics by horizon, consistency checks (files below) |
 | `buffer_simulation/` | notebook 18 | simulator scenarios, policy summaries, sensitivity tables, integration check |
+
+### `multi_step_forecasting/` (notebook 17)
+
+| File | Content |
+|---|---|
+| `optimiser_forecasts_<scenario>.csv.gz` | Forecasts for the optimiser: `scenario, seed, bs_id, user_id, model, checkpoint_id, checkpoint_cutoff_tti, origin_tti, target_tti, horizon, forecast, forecast_count` (full precision, **no realised arrivals**); 807,840 rows per scenario |
+| `evaluation_observed_arrivals.csv.gz` | Realised arrivals by `scenario, seed, bs_id, user_id, target_tti` for TTIs 3501–4250 (evaluation only); `fl_downlink.forecasting.load_evaluation_table(scenario)` joins it to the forecasts |
+| `metrics_by_horizon.csv`, `metrics_by_horizon_station.csv` | Pooled MAE, RMSE and bias by scenario, model and horizon (and base station) |
+| `paired_horizon_growth.csv`, `paired_model_contrasts.csv` | Seed-level paired comparisons with 95 % t intervals |
+| `recursion_fixed_points.csv` | Fixed point of the recursion for every federated checkpoint used |
+| `checkpoints_used.csv` | Checkpoints with experiment, condition, cutoff TTI, SHA-256 and relative path |
+| `h1_consistency.csv`, `temporal_checks.csv`, `diagnostics.csv` | Consistency with the stored one-step predictions, leakage and temporal checks, per-model diagnostics |
+| `manifest.json` | Versions, predictor backend, frozen-protocol digests, row counts and SHA-256 of every file above |
+
+The realised arrivals are kept in a separate file so that nothing the
+optimiser reads can contain them, and so that the 2.4 million forecasts are
+not stored twice.

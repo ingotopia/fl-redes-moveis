@@ -1,0 +1,9 @@
+check,passed,detail
+h = 1 equals the stored historical one-step predictions,True,"740,520 comparisons, 0 mismatches"
+forecasts unchanged when later arrivals are removed,True,"576 origin checks (MLP, Ridge, INGARCH, persistence), exact comparison"
+batched and single-origin forecasts agree to float32 rounding,True,"mlp: max |diff| 1.9e-06, integers changed 0; ridge: max |diff| 3.6e-15, integers changed 0"
+no checkpoint used before its cutoff,True,latest cutoff of a stored model: 4100; persistence reads only A[t]
+target = origin + horizon and target <= 4250,True,targets 3501–4250
+updated chains come from the scenario's own experiment,True,"14b gradual, 15b abrupt, 16 (+15b prefix) stationary"
+every row maps to an existing user trajectory,True,135 user trajectories
+"integer forecast = max(0, rint(continuous))",True,round half to even

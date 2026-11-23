@@ -1,0 +1,104 @@
+{
+  "experiment": "17_multi_step_forecasting",
+  "created_utc": "2026-11-23T04:41:27+00:00",
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "pandas": "3.0.5",
+  "pytorch_installed": false,
+  "predictor_backends": "numpy, numpy-reference",
+  "scenarios": [
+    "stationary",
+    "gradual",
+    "abrupt"
+  ],
+  "seeds": [
+    7,
+    42,
+    123,
+    202,
+    777
+  ],
+  "horizon": 3,
+  "origins": [
+    3500,
+    4247
+  ],
+  "test_targets_accessed": false,
+  "recursive_feedback": "max(0, forecast) fed back as the newest lag; reported forecast is the raw output",
+  "integer_rule": "max(0, rint(forecast)), round half to even",
+  "ingarch_multistep": "exact conditional mean m_h = omega + (alpha + beta) m_{h-1}",
+  "protocol_digests": {
+    "experiment_13_protocol": "966e3bd81b73eb9761180746f336edb04eeced65619501d24ad9629bdb591862",
+    "experiment_14b_application_windows": "a97fa9ce7cbe36136d8117d918fe5535fe4a7ab0098d3f5604a6c4c34dd840f7",
+    "experiment_15b_application": "edcc0e85ecf8608f767fa8136fb1098f4a73ab3ef7b3273ce5ed541172afbb4c"
+  },
+  "rows": {
+    "optimiser_forecasts_stationary.csv.gz": 807840,
+    "optimiser_forecasts_gradual.csv.gz": 807840,
+    "optimiser_forecasts_abrupt.csv.gz": 807840,
+    "evaluation_observed_arrivals.csv.gz": 101250,
+    "metrics_by_horizon.csv": 72,
+    "metrics_by_horizon_station.csv": 216,
+    "paired_horizon_growth.csv": 48,
+    "paired_model_contrasts.csv": 54,
+    "recursion_fixed_points.csv": 110,
+    "checkpoints_used.csv": 110,
+    "h1_consistency.csv": 22,
+    "temporal_checks.csv": 8,
+    "diagnostics.csv": 120
+  },
+  "files": {
+    "optimiser_forecasts_stationary.csv.gz": {
+      "bytes": 9791503,
+      "sha256": "0996f40ebb8afd7ea11d415f91562e3fd92c65d5ed6a502a879535bf6ce63d3b"
+    },
+    "optimiser_forecasts_gradual.csv.gz": {
+      "bytes": 9777675,
+      "sha256": "7a89bc41a9a0b4452d6b4686eb7e61fd6ad2dde8a2d3c35a65a61bf34bbdc80e"
+    },
+    "optimiser_forecasts_abrupt.csv.gz": {
+      "bytes": 9769718,
+      "sha256": "a46b22ddddeadfac658af47459447aefdf89c2500c195b7fb858165110607af6"
+    },
+    "evaluation_observed_arrivals.csv.gz": {
+      "bytes": 294302,
+      "sha256": "3d057d531ab01a9a7b3eeb749463e057e9221ba14d1863a451fe0b3bde625c67"
+    },
+    "metrics_by_horizon.csv": {
+      "bytes": 9552,
+      "sha256": "86f384bbbeb028c41d20fc7f55ddf93cb1957c27869e73bb9c610046cc92eb1c"
+    },
+    "metrics_by_horizon_station.csv": {
+      "bytes": 25042,
+      "sha256": "46622e3619042afe0651c684cb2437b53cd58a96120b2fb2eb2c842adb8d09db"
+    },
+    "paired_horizon_growth.csv": {
+      "bytes": 6339,
+      "sha256": "27402a697e809202ac81c8b629329cc22d23b8ac3b77f2d5b3acdceaaf15f5d1"
+    },
+    "paired_model_contrasts.csv": {
+      "bytes": 7436,
+      "sha256": "31d81b7cf12ba847173a8fef50a3c329fa152b42663d44b3fc1a818e31405947"
+    },
+    "recursion_fixed_points.csv": {
+      "bytes": 10454,
+      "sha256": "644ea359bf2f5ce504dc00d5a1483a7cd6cd8fbc373f21d2423dc62f404f2989"
+    },
+    "checkpoints_used.csv": {
+      "bytes": 23501,
+      "sha256": "e278b1f2e6fa8caf46d951f1efdcc48db972e1d9f676be82abaea78c0dd17c78"
+    },
+    "h1_consistency.csv": {
+      "bytes": 1331,
+      "sha256": "5528787d3c1e5e1447d7492c98b380c2b00d6254c815b544bb33421bf404fb46"
+    },
+    "temporal_checks.csv": {
+      "bytes": 844,
+      "sha256": "bb36059dc411981d880977a525d9d3054cc877098af60a77f0a4296b704ac873"
+    },
+    "diagnostics.csv": {
+      "bytes": 7298,
+      "sha256": "c3c70b2a286ba0c90d758c9f7788c3413e4a14ef8fa7c594acebb4e983709030"
+    }
+  }
+}

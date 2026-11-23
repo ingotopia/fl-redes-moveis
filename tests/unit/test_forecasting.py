@@ -80,6 +80,47 @@ def test_window_forecasts_do_not_depend_on_future_arrivals():
                                forecast(trajectory(altered), np.array([3600, 3601])))
 
 
+class BatchSensitiveAR(LinearAR):
+    """Causal model whose float output depends slightly on the batch size, like float32 BLAS kernels."""
+
+    def predict_mean(self, X):
+        return super().predict_mean(X) + 1e-7 * (np.asarray(X).shape[0] > 1)
+
+
+def test_lookahead_check_is_not_confused_by_batch_size_effects():
+    counts = np.random.default_rng(5).poisson(3, 4250)
+    model = BatchSensitiveAR([0.1, 0.1, 0.2, 0.2, 0.3], 0.4)
+    schedule = CheckpointSchedule([CheckpointRecord("c", Path("c"), "0", 3500, "mlp", 7, "t", "frozen")])
+
+    def forecast(traj, origins):
+        return fc.window_model_forecasts(traj, schedule, origins, 3, lambda record: model, 5)[0]
+
+    assert fc.verify_no_lookahead(forecast, trajectory(counts), np.array([3519, 3600, 4247])) == 3
+
+
+def test_lookahead_check_detects_a_forecaster_that_reads_future_arrivals():
+    counts = np.random.default_rng(6).poisson(3, 4250)
+
+    def leaking(traj, origins):  # uses the whole stored trajectory, including arrivals after the origin
+        return np.full((np.asarray(origins).size, 3), traj.counts.mean())
+
+    with pytest.raises(fc.LeakageError):
+        fc.verify_no_lookahead(leaking, trajectory(counts), np.array([3600]))
+
+
+def test_recursion_fixed_point_of_a_linear_window_model():
+    model = LinearAR([0.1, 0.1, 0.2, 0.2, 0.3], 0.4)  # sum of weights 0.9 -> level 0.4 / 0.1 = 4
+    for start in (0.0, 1.0, 9.0):
+        assert fc.recursion_fixed_point(model, 5, start=start) == pytest.approx(4.0, abs=1e-7)
+    long_run = fc.recursive_window_forecast(model, np.array([[1.0, 2.0, 1.0, 2.0, 1.0]]), 400).forecasts[0, -1]
+    assert long_run == pytest.approx(4.0, abs=1e-6)
+
+
+def test_recursion_fixed_point_returns_nan_without_convergence():
+    explosive = LinearAR([0.3] * 5, 1.0)  # sum of weights 1.5
+    assert np.isnan(fc.recursion_fixed_point(explosive, 5, start=1.0, max_iter=100))
+
+
 def test_updated_checkpoint_is_not_used_before_its_cutoff():
     counts = np.ones(4250, dtype=np.int64)
     early, late = LinearAR([0] * 5, 1.0), LinearAR([0] * 5, 2.0)

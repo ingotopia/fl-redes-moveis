@@ -155,12 +155,27 @@ whose first two updates are the shared 15b prefix).
 
 **Checks.** (i) At $h = 1$ the engine must reproduce every stored historical
 one-step prediction; (ii) forecasts recomputed on trajectories physically
-truncated at each origin must be identical; (iii) no forecast row may use a
-checkpoint whose cutoff is later than its origin; (iv) target TTIs must equal
-origin + horizon and stay within validation.
+truncated at each origin must be identical — both sides are computed one
+origin at a time and compared exactly, because the float32 MLP can round
+differently for different batch sizes (a numerical effect, reported
+separately as the largest batched-versus-single difference); (iii) no
+forecast row may use a checkpoint whose cutoff is later than its origin;
+(iv) target TTIs must equal origin + horizon and stay within validation.
 
-**Outputs.** An optimiser-facing table without realised arrivals and a
-separate evaluation table with `observed_arrivals`;
+**Diagnostic: where the recursion leads.** For a stable one-step model $f$,
+recursive forecasts drift towards its fixed point $\mu^\ast$,
+$f(\mu^\ast, \dots, \mu^\ast) = \mu^\ast$, found by iterating the model from
+constant windows (`fl_downlink.forecasting.recursion_fixed_point`, started
+from five levels to check uniqueness). Comparing $\mu^\ast$ with the
+per-user and federation-wide training means shows whether a shared model's
+recursion pulls each station towards its own level or towards a common one.
+INGARCH's long-run level is $\omega/(1-\alpha-\beta)$ for each user.
+
+**Outputs.** The optimiser-facing files
+(`optimiser_forecasts_<scenario>.csv.gz`) contain no realised arrivals;
+realised arrivals are stored once in `evaluation_observed_arrivals.csv.gz`,
+and `fl_downlink.forecasting.load_evaluation_table` joins the two into the
+evaluation table with `observed_arrivals`.
 `fl_downlink.forecasting.ForecastProvider` refuses any table that contains
 realised values.
 

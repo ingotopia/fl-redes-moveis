@@ -123,6 +123,27 @@ def recursive_window_forecast(predictor, windows: np.ndarray, horizon: int) -> R
     return RecursiveResult(out, clipped)
 
 
+def recursion_fixed_point(predictor, window_size: int, start: float, tol: float = 1e-10,
+                          max_iter: int = 2000) -> float:
+    """Level ``m`` with ``f(m, ..., m) = m``, reached by iterating the recursion from a constant window.
+
+    For a stable one-step model, recursive forecasts drift towards this level
+    as the horizon grows. Starting from several levels shows whether the fixed
+    point is unique. Returns NaN if the iteration does not converge.
+    """
+
+    level = float(start)
+    for _ in range(max_iter):
+        window = np.full((1, window_size), max(level, 0.0))
+        new = float(np.asarray(predictor.predict_mean(window), dtype=np.float64)[0])
+        if not np.isfinite(new):
+            return float("nan")
+        if abs(new - level) <= tol:
+            return new
+        level = new
+    return float("nan")
+
+
 def window_model_forecasts(trajectory: UserTrajectory, schedule: CheckpointSchedule, origins: np.ndarray,
                            horizon: int, load_predictor: Callable[[CheckpointRecord], object],
                            window_size: int) -> tuple[np.ndarray, np.ndarray, int]:
@@ -389,17 +410,37 @@ def verify_no_lookahead(forecast_fn: Callable[[UserTrajectory, np.ndarray], np.n
     """Recompute forecasts on trajectories physically truncated at each origin.
 
     ``forecast_fn(trajectory, origins)`` must return an ``(n, H)`` array.
-    Raises :class:`LeakageError` if any forecast changes when every arrival
-    after the origin is removed; returns the number of origins checked.
+    Both calls use a single origin, so truncation is the only difference
+    between them: float32 kernels may round differently for different batch
+    sizes, and that numerical effect must not be mistaken for leakage. The
+    comparison is exact. Raises :class:`LeakageError` if any forecast changes
+    when every arrival after the origin is removed; returns the number of
+    origins checked.
     """
 
     origins = [int(o) for o in origins]
-    full = forecast_fn(trajectory, np.asarray(origins, dtype=np.int64))
-    for row, origin in enumerate(origins):
-        truncated = forecast_fn(trajectory.truncated(origin), np.asarray([origin], dtype=np.int64))
-        if not np.allclose(truncated[0], full[row], rtol=0.0, atol=1e-12):
+    for origin in origins:
+        single = np.asarray([origin], dtype=np.int64)
+        full = forecast_fn(trajectory, single)
+        truncated = forecast_fn(trajectory.truncated(origin), single)
+        if not np.array_equal(truncated, full):
             raise LeakageError(f"Forecast at origin {origin} depends on arrivals after the origin.")
     return len(origins)
+
+
+def batch_consistency(forecast_fn: Callable[[UserTrajectory, np.ndarray], np.ndarray],
+                      trajectory: UserTrajectory, origins: Iterable[int]) -> dict[str, float]:
+    """Compare batched forecasts with the same forecasts issued one origin at a time.
+
+    A purely numerical diagnostic (not a leakage test): returns the largest
+    absolute difference and the number of integer forecasts that differ.
+    """
+
+    origins = np.asarray([int(o) for o in origins], dtype=np.int64)
+    batched = np.asarray(forecast_fn(trajectory, origins), dtype=np.float64)
+    single = np.vstack([forecast_fn(trajectory, origins[i:i + 1]) for i in range(origins.size)])
+    return {"max_abs_difference": float(np.abs(batched - single).max()),
+            "integer_differences": int(np.count_nonzero(to_counts(batched) != to_counts(single)))}
 
 
 # ---------------------------------------------------------------------------
@@ -440,3 +481,165 @@ def historical_one_step(scenario: str, root: Path | None = None) -> pd.DataFrame
         table = table.merge(stats[["seed", "bs_id", "user_id", "target_tti", "historical_mean"]],
                             on=["seed", "bs_id", "user_id", "target_tti"], how="left", validate="one_to_one")
     return table.reset_index(drop=True)
+
+
+# ---------------------------------------------------------------------------
+# Experiment orchestration (notebook 17)
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class MultistepRun:
+    """Outputs of :func:`run_multistep`."""
+
+    forecasts: pd.DataFrame         # optimiser columns only (no realised arrivals)
+    ingarch_medians: pd.DataFrame   # one-step Poisson medians (h = 1 consistency check only)
+    diagnostics: pd.DataFrame       # per scenario, seed and model
+    checkpoints: pd.DataFrame       # every checkpoint used, with SHA-256 and cutoff
+
+
+def run_multistep(trajectories: Mapping[tuple, UserTrajectory], *, scenarios: Sequence[str],
+                  seeds: Sequence[int], origins: np.ndarray, horizon: int = config.FORECAST_HORIZON,
+                  specs: Sequence[ModelSpec] = STANDARD_SPECS, backend: str = "auto",
+                  root: Path | None = None) -> MultistepRun:
+    """Issue ``horizon``-step forecasts for every scenario, seed, user and model.
+
+    Frozen Flower models use the 30-round gamma = 0 checkpoint; updated models
+    follow the lineage of the adaptation experiment that belongs to the
+    scenario (14b gradual, 15b abrupt, 16 stationary). At every origin the
+    latest checkpoint whose cutoff is not later than the origin is used.
+    """
+
+    from fl_downlink import checkpoints as ck
+
+    root = root or config.PROJECT_ROOT
+    window = int(config.flower_app_config(root)["window-size"])
+    origins = np.asarray(origins, dtype=np.int64)
+    tables, medians, diagnostics, used = [], [], [], {}
+    predictors: dict[Path, object] = {}
+
+    def load(record):
+        if record.path not in predictors:
+            predictors[record.path] = ck.build_predictor(record.model, ck.read_checkpoint_arrays(record.path),
+                                                         backend=backend)
+        used[record.checkpoint_id] = record
+        return predictors[record.path]
+
+    for scenario in scenarios:
+        for seed in seeds:
+            schedules = {}
+            for model in config.FEDERATED_MODELS:
+                schedules[(model, "frozen")] = ck.CheckpointSchedule([ck.frozen_checkpoint(seed, model, root)])
+                schedules[(model, "updated")] = ck.lineage_schedule(scenario, seed, model, root)
+            counters: dict[str, dict[str, int]] = {}
+            for station in config.STATION_IDS:
+                for user in config.USER_IDS:
+                    trajectory = trajectories[(scenario, seed, station, user)]
+                    digest = training_digest(trajectory.training_counts)
+                    for spec in specs:
+                        stats = counters.setdefault(spec.name, {"negative_forecasts": 0, "clipped_feedback": 0})
+                        if spec.family in ("mlp", "ridge"):
+                            schedule = schedules[(spec.family, spec.condition)]
+                            values, index, clipped = window_model_forecasts(trajectory, schedule, origins, horizon,
+                                                                            load, window)
+                            records = [schedule.records[i] for i in index]
+                            ids = [r.checkpoint_id for r in records]
+                            cutoffs = [r.cutoff_tti for r in records]
+                            stats["clipped_feedback"] += clipped
+                        elif spec.family in ("ingarch_linear", "ingarch_nonlinear"):
+                            params = load_ingarch_parameters(seed, station, user, spec.family,
+                                                             expected_train_digest=digest, root=root)
+                            values, median = ingarch_forecasts(trajectory, params, origins, horizon)
+                            kind = spec.family.split("_")[1]
+                            ids = [f"exp13-fit/seed{seed}/{station}/user{user}/{kind}"] * origins.size
+                            cutoffs = [config.TRAIN_END_TTI] * origins.size
+                            medians.append(pd.DataFrame({
+                                "scenario": scenario, "seed": seed, "bs_id": station, "user_id": user,
+                                "model": spec.name, "origin_tti": origins, "target_tti": origins + 1,
+                                "poisson_median": median}))
+                        elif spec.family == "persistence":
+                            values = persistence_forecasts(trajectory, origins, horizon)
+                            ids, cutoffs = ["none"] * origins.size, origins.tolist()
+                        else:
+                            values = historical_mean_forecasts(trajectory, origins, horizon)
+                            ids = [f"training-mean/seed{seed}/{station}/user{user}"] * origins.size
+                            cutoffs = [config.TRAIN_END_TTI] * origins.size
+                        stats["negative_forecasts"] += int(np.count_nonzero(values < 0))
+                        tables.append(forecast_table(trajectory, spec.name, origins, values, ids, cutoffs))
+            for name, stats in counters.items():
+                diagnostics.append({"scenario": scenario, "seed": seed, "model": name, **stats})
+    from fl_downlink.checkpoints import predictor_backend
+
+    backends = sorted({predictor_backend(p) for p in predictors.values()})
+    checkpoints = pd.DataFrame([{"checkpoint_id": r.checkpoint_id, "experiment": r.experiment, "condition": r.condition,
+                                 "seed": r.seed, "model": r.model, "cutoff_tti": r.cutoff_tti, "sha256": r.sha256,
+                                 "path": r.path.relative_to(root).as_posix()} for r in used.values()])
+    frame = pd.concat(tables, ignore_index=True)
+    validate_forecast_frame(frame, horizon)
+    diag = pd.DataFrame(diagnostics)
+    diag["predictor_backends"] = ", ".join(backends)
+    return MultistepRun(frame, pd.concat(medians, ignore_index=True) if medians else pd.DataFrame(), diag,
+                        checkpoints.sort_values(["seed", "model", "cutoff_tti"]).drop_duplicates().reset_index(drop=True))
+
+
+def h1_consistency(run: MultistepRun, scenarios: Sequence[str], root: Path | None = None) -> pd.DataFrame:
+    """Compare h = 1 integer forecasts with the stored historical one-step predictions."""
+
+    rows = []
+    keys = ["seed", "bs_id", "user_id", "target_tti"]
+    for scenario in scenarios:
+        reference = historical_one_step(scenario, root)
+        h1 = run.forecasts[(run.forecasts.scenario == scenario) & (run.forecasts.horizon == 1)]
+        for model, part in h1.groupby("model"):
+            if model.startswith("ingarch"):
+                part = run.ingarch_medians[(run.ingarch_medians.scenario == scenario)
+                                           & (run.ingarch_medians.model == model)].rename(
+                    columns={"poisson_median": "forecast_count"})
+            if model not in reference.columns:
+                continue
+            merged = part[keys + ["forecast_count"]].merge(reference[keys + [model]], on=keys, how="inner",
+                                                           validate="one_to_one")
+            rows.append({"scenario": scenario, "model": model,
+                         "criterion": "Poisson median" if model.startswith("ingarch") else "max(0, rint(forecast))",
+                         "compared": len(merged), "mismatches": int((merged["forecast_count"] != merged[model]).sum())})
+    return pd.DataFrame(rows)
+
+
+# ---------------------------------------------------------------------------
+# Evaluation artefacts
+# ---------------------------------------------------------------------------
+
+OBSERVED_KEYS: tuple[str, ...] = ("scenario", "seed", "bs_id", "user_id", "target_tti")
+
+
+def observed_table(trajectories: Mapping[tuple, UserTrajectory], first_tti: int = config.FIRST_VALIDATION_TTI,
+                   last_tti: int = config.VALIDATION_END_TTI) -> pd.DataFrame:
+    """Realised arrivals keyed by scenario, seed, station, user and TTI (evaluation only)."""
+
+    if last_tti > config.VALIDATION_END_TTI:
+        raise LeakageError("The evaluation table must not contain test targets.")
+    ttis = np.arange(first_tti, last_tti + 1, dtype=np.int64)
+    frames = [pd.DataFrame({"scenario": t.scenario, "seed": np.int64(t.seed), "bs_id": t.station,
+                            "user_id": np.int64(t.user), "target_tti": ttis, OBSERVED_COLUMN: t.at(ttis)})
+              for t in trajectories.values()]
+    return pd.concat(frames, ignore_index=True)
+
+
+def join_observed(forecasts: pd.DataFrame, observed: pd.DataFrame) -> pd.DataFrame:
+    """Evaluation table (all ``EVALUATION_COLUMNS``) from optimiser forecasts and realised arrivals."""
+
+    merged = forecasts.merge(observed[list(OBSERVED_KEYS) + [OBSERVED_COLUMN]], on=list(OBSERVED_KEYS),
+                             how="left", validate="many_to_one")
+    if merged[OBSERVED_COLUMN].isna().any():
+        raise ValueError("Some forecast targets have no realised arrival in the evaluation table.")
+    merged[OBSERVED_COLUMN] = merged[OBSERVED_COLUMN].astype(np.int64)
+    return merged[list(EVALUATION_COLUMNS)]
+
+
+def load_evaluation_table(scenario: str, directory: Path | None = None) -> pd.DataFrame:
+    """Rebuild the evaluation table of notebook 17 from its two exported artefacts."""
+
+    directory = directory or config.MULTI_STEP_RESULTS
+    forecasts = pd.read_csv(directory / f"optimiser_forecasts_{scenario}.csv.gz")
+    observed = pd.read_csv(directory / "evaluation_observed_arrivals.csv.gz")
+    return join_observed(forecasts, observed[observed["scenario"] == scenario])

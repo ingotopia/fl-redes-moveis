@@ -13,7 +13,7 @@ All commands assume the activated WSL2 environment of
 | Provenance of historical artefacts | `python scripts/verify_provenance.py` | no | seconds |
 | Flower participation audit (13, 14b, 15b, 16) | `python scripts/audit_flower_runs.py` | no | seconds |
 | Regenerate standardised figures | `python scripts/regenerate_figures.py` | no | < 1 min |
-| Notebook 17 (three-step forecasts from stored checkpoints) | open and run all cells | no | a few minutes |
+| Notebook 17 (three-step forecasts from stored checkpoints) | open and run all cells | no | ~40 s without PyTorch (not yet timed in WSL2) |
 | Notebook 18 (buffer simulation) | open and run all cells | no | about a minute |
 | One Flower run (30 rounds, 3 SuperNodes) | see below | **yes** | minutes per run |
 | Notebooks 07, 10, 13 (full grids) | Jupyter | **yes, unless cached** | hours |
