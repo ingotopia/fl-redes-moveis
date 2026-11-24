@@ -2,7 +2,8 @@
 
 All notebooks are in `notebooks/`. Notebooks 01–16 are historical records:
 their code cells and outputs are unchanged and documentation was added in
-Markdown cells. Notebooks 17 and 18 are new in the Stage I completion.
+Markdown cells. Notebooks 17 and 18 are new in the Stage I completion; notebook 19
+opens Stage II, and notebooks 20 and 21 are structures only (not executed).
 
 | No. | Notebook | Question | Starts Flower? | Main outputs |
 |---|---|---|---|---|
@@ -28,6 +29,9 @@ Markdown cells. Notebooks 17 and 18 are new in the Stage I completion.
 | 16 | `16_stationary_updated_control.ipynb` | Same update protocol on the stationary control; extra benefit under change | **yes (strict cache)** | `results/stationary_gamma_adaptation/` |
 | 17 | `17_multi_step_forecasting.ipynb` | How do errors evolve from one to three TTIs ahead? | no | `results/multi_step_forecasting/` |
 | 18 | `18_buffer_simulation.ipynb` | How do losses and delays respond to load, buffer size, arrival variability and simple rules? Rolling-horizon interface check | no | `results/buffer_simulation/` |
+| 19 | `19_milp_mathematical_formulation.ipynb` | Does the MILP describe the simulated buffers exactly? Formulation, exact tail drop, lexicographic objective, validation without CPLEX | no | `results/milp_formulation/` |
+| 20 | `20_milp_buffer_management.ipynb` | *Structure only:* CPLEX solver for the formulation, acceptance criteria | — | — |
+| 21 | `21_predictive_buffer_evaluation.ipynb` | *Structure only:* evaluation of forecast-driven decisions against rules and an oracle | — | — |
 
 Notes:
 

@@ -5,8 +5,10 @@ packets each user receives, by solving a mixed-integer linear programme (MILP)
 with IBM ILOG CPLEX through DOcplex, in a rolling horizon of $H = 1$ or
 $H = 3$ TTIs fed by the forecasts of notebook 17. This document records what
 Stage I leaves ready, the contracts the optimiser must respect, a candidate
-formulation and the open decisions. **No MILP has been implemented or solved,
-and CPLEX has not been installed or used in Stage I.**
+formulation and the open decisions. **CPLEX has not been installed or used.**
+The formulation itself is now implemented and validated without CPLEX
+(notebook 19, [milp-formulation.md](milp-formulation.md)); no realistic
+instance has been solved.
 
 ## 1. What is ready
 
@@ -18,6 +20,7 @@ and CPLEX has not been installed or used in Stage I.**
 | Rolling-horizon loop with a controller slot | `fl_downlink.rolling_horizon.run_rolling_horizon`, `DecisionContext`, `Controller` | interface check in notebook 18, unit-tested |
 | Non-predictive reference rules and their results | `fl_downlink.buffers.STANDARD_POLICIES`; `results/buffer_simulation/` | executed (notebook 18) |
 | Metrics | `summarise`, `summarise_users`, `queue_time_identity_residual` | unit-tested |
+| MILP formulation, matrix form, exact reference solver, controller interface (`PlanSolver`, `MilpPlan`, `MilpController`) | `fl_downlink.milp`; notebook 19 | validated without CPLEX (proof, exhaustive enumeration, HiGHS cross-check) |
 
 ## 2. Time convention and information sets
 
@@ -60,55 +63,33 @@ the simulator applies after the decision at $t$.
   `RealisedArrivals` source and returns a record (per epoch and user) and a
   trace for the metrics.
 
-## 4. Candidate formulation (for notebook 19; not implemented)
+## 4. Formulation (now in docs/milp-formulation.md)
 
-For one base station at epoch $t$, steps $k = 0, \dots, H-1$, users $u$:
+The formulation is stated, proved and validated without CPLEX in
+[milp-formulation.md](milp-formulation.md), implemented in
+`fl_downlink/milp.py` and exercised in notebook 19. In short: integer service,
+planned queues and drops, one binary overflow indicator per user and step,
+exact tail drop through two rows with the tight constants $F_{u,k}$ and
+$B_u$, and a lexicographic objective (fewest planned drops, then least
+accumulated occupancy). For three users and $H = 3$ the model has 36 variables
+and 39 rows.
 
-* data: $Q_u$ (observed), $B_u$, $C_{t+k}$, forecasts
-  $\hat A_{u,k+1} = \hat A_{u,t+k+1 \mid t}$ (integer counts or continuous
-  means), weights $w_d > 0$, $w_q \ge 0$;
-* variables: service $s_{u,k} \in \mathbb Z_{\ge 0}$, planned queue
-  $q_{u,k}$ with $q_{u,0} = Q_u$, planned drops $d_{u,k+1} \ge 0$;
-* constraints:
+*Correction (23 November 2026).* An earlier version of this section suggested
+that a drop weight $w_d > H\,w_q$ would prevent voluntary drops in a model
+without binaries. That is wrong. Notebook 19 shows a case where a voluntary
+drop replaces a later tail drop one for one: the number of drops is the same
+and the occupancy is lower, so no weight prevents it. Exact tail drop
+requires the binary linearisation. A separate condition,
+$w_d > w_q\,H \sum_u B_u$ with integer forecasts, makes a weighted objective
+equivalent to the lexicographic one.
 
-$$
-s_{u,k} \le q_{u,k}, \qquad \sum_u s_{u,k} \le C_{t+k}, \qquad
-q_{u,k+1} = q_{u,k} - s_{u,k} + \hat A_{u,k+1} - d_{u,k+1}, \qquad
-0 \le q_{u,k+1} \le B_u ;
-$$
+## 5. Evaluation plan and safeguards for notebooks 20 and 21
 
-* objective, for example
-  $\min \sum_{k} \sum_u \big(w_d\, d_{u,k+1} + w_q\, q_{u,k+1}\big)$, possibly
-  with a fairness term such as the largest per-user drop total.
-
-Remarks:
-
-1. The model is always feasible (with $s = 0$ the drops absorb any overflow).
-2. In the real system drops are tail drops,
-   $d = \max(0, q - s + A - B)$. With a free $d \ge 0$ the optimiser could
-   plan voluntary drops if holding a packet is more expensive than dropping
-   it. Either choose $w_d > H\,w_q$ (dropping is never cheaper than holding a
-   packet to the end of the horizon) or model tail drop exactly with one
-   binary variable per user and step (big-M with $M$ bounded by $B_u$ plus the
-   largest forecast).
-3. Only $s_{\cdot,0}$ is applied; the plan is recomputed at $t+1$ from the
-   observed $Q_{t+1}$ (receding horizon). With $H = 1$ the decision can only
-   anticipate the arrivals of the next TTI; $H = 3$ can trade service between
-   users in view of the next three.
-4. Size per station and epoch: about $3 \times H$ integer service variables,
-   $3 \times H$ queue and drop variables and fewer than $10 \times H$
-   constraints (plus $3 \times H$ binaries for exact tail drop), i.e. fewer
-   than 50 variables for $H = 3$.
-5. With continuous forecasts the queue and drop variables become continuous
-   while the service stays integer; with `forecast_count` the whole model is
-   integer. Which input works better for decisions is an empirical question.
-
-## 5. Evaluation plan and safeguards for notebooks 19 and 20
-
-* **Suggested split.** Notebook 19: $H = 1$, validation period, comparison
-  with the four reference rules of notebook 18 under identical capacities,
-  buffers and arrivals. Notebook 20: $H = 3$ rolling horizon, federated
-  forecasts (frozen and updated) versus INGARCH and persistence forecasts.
+* **Split.** Notebook 19 formulates and validates the model without CPLEX
+  (done). Notebook 20 implements the CPLEX solver and checks it against the
+  acceptance criteria declared in its skeleton. Notebook 21 evaluates the MILP
+  controller with each forecaster against the four reference rules of
+  notebook 18 and an oracle. Notebooks 20 and 21 exist only as structures.
 * **Oracle bound.** Forecasts equal to the realised arrivals give an upper
   bound on the value of forecasting. `ForecastProvider` detects realised
   values only by column name, so an oracle table (realised values stored in

@@ -40,7 +40,7 @@ in `task.py`, the unused `scenario` in the nonlinear branch of
   and `LICENSE`, as received on 23 November 2026. The slow integration test
   `test_historical_artefacts_match_their_manifest` verifies them.
 * New outputs go to new folders (`results/multi_step_forecasting/`,
-  `results/buffer_simulation/`, `results/stage1_audit/`, `figures/`) and are
+  `results/buffer_simulation/`, `results/milp_formulation/`, `results/stage1_audit/`, `figures/`) and are
   not part of that manifest.
 
 ## 3. Historical notebooks

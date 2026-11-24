@@ -15,6 +15,8 @@ All commands assume the activated WSL2 environment of
 | Regenerate standardised figures | `python scripts/regenerate_figures.py` | no | < 1 min |
 | Notebook 17 (three-step forecasts from stored checkpoints) | open and run all cells | no | ~40 s without PyTorch (not yet timed in WSL2) |
 | Notebook 18 (buffer simulation; needs the exports of notebook 17 for its last section) | open and run all cells | no | ~1.5 min |
+| Notebook 19 (MILP formulation; needs the exports of notebook 17 for section 10; no CPLEX) | open and run all cells | no | ~5 s |
+| Notebooks 20 and 21 | structures only; do not run | — | — |
 | One Flower run (30 rounds, 3 SuperNodes) | see below | **yes** | minutes per run |
 | Notebooks 07, 10, 13 (full grids) | Jupyter | **yes, unless cached** | hours |
 | Notebooks 14b, 15b, 16 (warm-start updates) | Jupyter | **yes, unless cached** | ~1–2 min per update |

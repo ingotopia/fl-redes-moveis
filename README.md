@@ -12,6 +12,8 @@ Stage I is complete: notebooks 01–16 hold the historical experiments,
 notebook 17 extends the forecasters to three transmission time intervals
 (TTIs), and notebook 18 provides the discrete buffer simulator on which the
 Stage II mixed-integer linear programme (MILP, IBM ILOG CPLEX) will act.
+Stage II has started: notebook 19 states and validates the MILP without
+CPLEX; notebooks 20 (CPLEX solver) and 21 (evaluation) are structures only.
 
 > **Frozen protocol.** `pyproject.toml` and every file in `pytorchexample/`
 > are kept byte-identical to the versions that produced the historical
@@ -26,8 +28,8 @@ Stage II mixed-integer linear programme (MILP, IBM ILOG CPLEX) will act.
 | Path | Content |
 |---|---|
 | `pytorchexample/` | Frozen Flower application: data generators (`data/`), Ridge and MLP models (`models/`), `task.py`, `client_app.py`, `server_app.py`, `metrics.py`. |
-| `fl_downlink/` | Stage I completion toolkit (configuration, provenance, checkpoints, audits, metrics, multi-step forecasting, buffer simulator, rolling-horizon loop, plotting style). |
-| `notebooks/` | Experiments 01–16 (historical, documented, code and outputs unchanged), 17 (multi-step forecasting) and 18 (buffer simulation). Index: [docs/notebooks.md](docs/notebooks.md). |
+| `fl_downlink/` | Stage I completion toolkit (configuration, provenance, checkpoints, audits, metrics, multi-step forecasting, buffer simulator, rolling-horizon loop, MILP formulation, plotting style). |
+| `notebooks/` | Experiments 01–16 (historical, documented, code and outputs unchanged), 17 (multi-step forecasting), 18 (buffer simulation), 19 (MILP formulation) and the structures of 20–21. Index: [docs/notebooks.md](docs/notebooks.md). |
 | `results/` | Historical outputs (checkpoints, metrics, logs; never edited) and new Stage I outputs in clearly named folders. Index: [results/README.md](results/README.md). |
 | `figures/` | Figures regenerated from stored results with the shared style. |
 | `scripts/` | Command-line tools: audits, provenance checks, environment check, figure regeneration. |
@@ -88,6 +90,12 @@ interrupted runs: [docs/running-experiments.md](docs/running-experiments.md).
   buffers (ρ = 0.95), and the abrupt change raises losses from 6.2 % to
   9.4 % without changing the mean load; simple scheduling rules differ more
   in which user loses packets than in the total.
+* The Stage II MILP (notebook 19) reproduces the simulator exactly. That
+  holds on 300 random plans, and on every one of 262,584 integer points of
+  small instances once tail drop is linearised with binary variables;
+  without them the optimiser plans physically impossible drops. Equal
+  weights on drops and occupancy are not a lexicographic objective, whereas
+  the weight $w_d = w_q(H\sum_u B_u + 1)$ is, for integer forecasts.
 
 All numbers are exploratory (five synthetic seeds); limitations are discussed
 in each notebook and in [docs/methodology.md](docs/methodology.md).
@@ -102,6 +110,8 @@ in each notebook and in [docs/methodology.md](docs/methodology.md).
 * [Notebook index](docs/notebooks.md)
 * [Preparation of Stage II (MILP with CPLEX)](docs/next-stage-milp.md)
 * [Technical report of the Stage I refactoring](docs/refactoring-report.md)
+* [MILP formulation of predictive buffer management](docs/milp-formulation.md)
+* [Report of the Stage II formulation work (notebooks 19–21)](docs/stage2-formulation-report.md)
 
 ## Licence
 

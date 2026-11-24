@@ -190,6 +190,9 @@ the new digests, keeping the v1 results as they are.
 
 ## 9. Pending for Stage II (CPLEX)
 
+*Update: the formulation has since been completed and validated without
+CPLEX (notebook 19); see [stage2-formulation-report.md](stage2-formulation-report.md).*
+
 See [next-stage-milp.md](next-stage-milp.md): installation of `docplex` and a
 CPLEX runtime (the Community Edition is limited to 1,000 variables and 1,000
 constraints; the IBM Academic Initiative provides an unrestricted version),

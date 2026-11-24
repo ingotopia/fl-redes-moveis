@@ -41,6 +41,7 @@ failed or incompatible attempts and are not results.
 | `stage1_audit/` | `scripts/audit_flower_runs.py` | per-run participation and integrity audit of experiments 13, 14b, 15b and 16 |
 | `multi_step_forecasting/` | notebook 17 | three-step forecasts (optimiser and evaluation tables), metrics by horizon, consistency checks (files below) |
 | `buffer_simulation/` | notebook 18 | simulation design, run and per-user summaries, checks, interface check (files below) |
+| `milp_formulation/` | notebook 19 | worked examples, exhaustive and simulator checks of the MILP formulation, HiGHS cross-check (files below) |
 
 ### `multi_step_forecasting/` (notebook 17)
 
@@ -71,3 +72,15 @@ not stored twice.
 | `consistency_checks.csv`, `saturation_check.csv` | Checks of section 7 of the notebook |
 | `interface_check_epochs.csv`, `interface_checks.csv` | Closed-loop record and checks of the rolling-horizon interface (forecasts from `multi_step_forecasting/`) |
 | `manifest.json` | Versions, design constants, protocol digests, row counts and SHA-256 of every file above, and of the forecast file used |
+
+### `milp_formulation/` (notebook 19)
+
+| File | Content |
+|---|---|
+| `examples.json` | The worked examples (hand-checked instance, relaxed and equal-weight counterexamples, horizon example) and the real-epoch instance, with their optima |
+| `linearisation_check.csv` | Exhaustive enumeration of integer points: points checked, feasible points, mismatches with tail drop |
+| `weight_check.csv` | Sufficient-weight and equal-weight checks on 60 random instances |
+| `simulator_consistency.csv` | Planned dynamics versus `BufferSimulator`; conservation, limits and capacity with continuous forecasts |
+| `highs_crosscheck.csv` | Two-stage lexicographic solves with HiGHS (SciPy) compared with enumeration |
+| `model_rows_example.csv` | The full constraint matrix of the one-user, two-step example |
+| `manifest.json` | Versions, protocol digests, hash of the forecast file used, SHA-256 of every file above |

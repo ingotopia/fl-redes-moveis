@@ -249,6 +249,18 @@ architecture has been measured. The heterogeneity results of notebook 07
 (larger FedAvg penalty and station-specific bias under high heterogeneity)
 motivate the question but do not answer it.
 
+## 9. MILP formulation for Stage II (notebook 19)
+
+The predictive buffer-management problem of one base station at one decision
+epoch is a mixed-integer linear programme. It has integer service variables,
+planned queues and drops, and one binary overflow indicator per user and
+step. Two rows with tight constants make every feasible drop equal to the
+simulator's tail drop. The lexicographic objective is the fewest planned
+drops, then the least accumulated occupancy. The time convention is that of
+the simulator and of the rolling-horizon loop. Statement, proofs,
+counterexamples, the resource-block extension and references:
+[milp-formulation.md](milp-formulation.md).
+
 ## References
 
 * Ben Taieb, S., Bontempi, G., Atiya, A. F., & Sorjamaa, A. (2012). A review

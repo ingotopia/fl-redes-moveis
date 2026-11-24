@@ -10,7 +10,10 @@ This package sits beside the frozen historical Flower application in
   ``aggregation``);
 * reconstruction of observed per-user trajectories (``series``);
 * recursive multi-step forecasting with leakage guards (``forecasting``);
-* a discrete downlink buffer simulator (``buffers``);
+* a discrete downlink buffer simulator (``buffers``) and the rolling-horizon
+  loop that connects forecasts, a controller and the simulator (``rolling_horizon``);
+* the Stage II MILP formulation, its exact reference solver and the
+  controller interfaces for a future CPLEX solver (``milp``);
 * a shared scientific plotting style (``plotting``).
 
 ``pytorchexample/`` and ``pyproject.toml`` are deliberately left byte-identical:
