@@ -4,6 +4,13 @@
 validated without CPLEX in `notebooks/19_milp_mathematical_formulation.ipynb`
 and `tests/unit/test_milp_formulation.py`. No CPLEX solve has been run yet.*
 
+> **Status (2 December 2026).** This document describes the *auxiliary* buffer
+> sub-model with an aggregate per-TTI capacity. It is not the supervisor's
+> Eq. (40). The full model, with OFDMA, MCS, channel gains, energy harvesting,
+> the battery and finite buffers, is implemented for the offline case in
+> `fl_downlink/ofdma_milp.py` ([eq40-implementation-report.md](eq40-implementation-report.md)).
+> This sub-model is kept as a validated reference for the buffer rows.
+
 At every transmission time interval (TTI) a base station decides how many
 queued downlink packets each of its users receives. The decision uses the
 forecasts of notebook 17 for the next $H$ TTIs, is optimised over that

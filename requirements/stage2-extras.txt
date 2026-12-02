@@ -1,0 +1,15 @@
+# Stage II: CPLEX for the Eq. (40) MILP (fl_downlink/ofdma_milp.py).
+#
+# pyproject.toml is frozen (Stage I protocol digest), so these extras are
+# installed into the project's virtual environment with
+#     uv pip install -r requirements/stage2-extras.txt
+# Do not run `uv sync`: it removes packages that pyproject.toml does not list.
+#
+# The PyPI wheel of `cplex` is the Community Edition (at most 1,000 variables
+# and 1,000 constraints). After installing, point it at the academic CPLEX
+# Optimization Studio installation and verify the result:
+#     docplex config --upgrade /opt/ibm/ILOG/CPLEX_Studio2220   # your COS directory
+#     python scripts/check_cplex_runtime.py                       # must print VERDICT: full_edition
+# The exact versions in use are recorded by that check and by every solve.
+cplex>=22.2.0.1,<22.3   # same release line as CPLEX Optimization Studio 22.2.0
+docplex>=2.32           # provides the `docplex config --upgrade` command

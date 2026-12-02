@@ -12,8 +12,14 @@ This package sits beside the frozen historical Flower application in
 * recursive multi-step forecasting with leakage guards (``forecasting``);
 * a discrete downlink buffer simulator (``buffers``) and the rolling-horizon
   loop that connects forecasts, a controller and the simulator (``rolling_horizon``);
-* the Stage II MILP formulation, its exact reference solver and the
-  controller interfaces for a future CPLEX solver (``milp``);
+* the auxiliary Stage II buffer sub-model with aggregate capacity, its exact
+  reference solver and the controller interfaces (``milp``);
+* the supervisor's full Eq. (40a)-(40p) for the offline case (OFDMA, MCS,
+  channel gains, energy harvesting, battery and finite buffers), with CPLEX
+  as the main solver and HiGHS and exhaustive enumeration as independent
+  checks (``ofdma_milp``), the base-article parameter registry
+  (``ofdma_parameters``) and the check of which CPLEX edition Python really
+  uses (``cplex_runtime``);
 * a shared scientific plotting style (``plotting``).
 
 ``pytorchexample/`` and ``pyproject.toml`` are deliberately left byte-identical:

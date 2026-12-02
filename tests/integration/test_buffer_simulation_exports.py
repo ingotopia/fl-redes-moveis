@@ -65,7 +65,9 @@ def test_every_run_respects_the_physical_constraints(runs):
 def test_user_rows_add_up_to_their_runs(runs):
     users = pd.read_csv(DIRECTORY / "user_summaries.csv")
     totals = users.groupby(RUN_KEY)[["arrived", "transmitted", "dropped", "packets_queued_at_end"]].sum()
-    merged = runs.set_index(RUN_KEY)[totals.columns].join(totals, rsuffix="_users")
+    # merge with suffixes: DataFrame.join(rsuffix=...) is deprecated since pandas 3.1.
+    merged = runs.set_index(RUN_KEY)[totals.columns].merge(
+        totals, how="left", left_index=True, right_index=True, suffixes=("", "_users"))
     for column in totals.columns:
         assert (merged[column] == merged[f"{column}_users"]).all(), column
     assert (users.max_queue <= users.buffer_capacity).all()

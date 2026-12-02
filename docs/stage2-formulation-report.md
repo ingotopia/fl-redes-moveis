@@ -7,6 +7,13 @@ controller, and the structures of notebooks 20 and 21. No CPLEX was
 installed, no Flower training was started and no historical result was
 modified.*
 
+> **Status (2 December 2026).** This document describes the *auxiliary* buffer
+> sub-model with an aggregate per-TTI capacity. It is not the supervisor's
+> Eq. (40). The full model, with OFDMA, MCS, channel gains, energy harvesting,
+> the battery and finite buffers, is implemented for the offline case in
+> `fl_downlink/ofdma_milp.py` ([eq40-implementation-report.md](eq40-implementation-report.md)).
+> This sub-model is kept as a validated reference for the buffer rows.
+
 ## 1. Files
 
 **Added.**

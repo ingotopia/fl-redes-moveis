@@ -12,8 +12,13 @@ Stage I is complete: notebooks 01–16 hold the historical experiments,
 notebook 17 extends the forecasters to three transmission time intervals
 (TTIs), and notebook 18 provides the discrete buffer simulator on which the
 Stage II mixed-integer linear programme (MILP, IBM ILOG CPLEX) will act.
-Stage II has started: notebook 19 states and validates the MILP without
-CPLEX; notebooks 20 (CPLEX solver) and 21 (evaluation) are structures only.
+Stage II has started: notebook 19 states the auxiliary buffer sub-model, and
+the supervisor's full Eq. (40) (OFDMA, MCS, channel gains, energy harvesting,
+battery and finite buffers) is implemented for the offline case in
+`fl_downlink/ofdma_milp.py`, verified with HiGHS and exhaustive enumeration,
+with CPLEX as the main solver
+([report](docs/eq40-implementation-report.md)). Notebooks 20 (offline Eq. (40)
+with CPLEX) and 21 (evaluation) are structures only.
 
 > **Frozen protocol.** `pyproject.toml` and every file in `pytorchexample/`
 > are kept byte-identical to the versions that produced the historical
@@ -28,15 +33,15 @@ CPLEX; notebooks 20 (CPLEX solver) and 21 (evaluation) are structures only.
 | Path | Content |
 |---|---|
 | `pytorchexample/` | Frozen Flower application: data generators (`data/`), Ridge and MLP models (`models/`), `task.py`, `client_app.py`, `server_app.py`, `metrics.py`. |
-| `fl_downlink/` | Stage I completion toolkit (configuration, provenance, checkpoints, audits, metrics, multi-step forecasting, buffer simulator, rolling-horizon loop, MILP formulation, plotting style). |
+| `fl_downlink/` | Stage I completion toolkit (configuration, provenance, checkpoints, audits, metrics, multi-step forecasting, buffer simulator, rolling-horizon loop, auxiliary MILP sub-model, the full Eq. (40) MILP with CPLEX and HiGHS adapters, the base-article parameter registry, the CPLEX runtime check, plotting style). |
 | `notebooks/` | Experiments 01–16 (historical, documented, code and outputs unchanged), 17 (multi-step forecasting), 18 (buffer simulation), 19 (MILP formulation) and the structures of 20–21. Index: [docs/notebooks.md](docs/notebooks.md). |
 | `results/` | Historical outputs (checkpoints, metrics, logs; never edited) and new Stage I outputs in clearly named folders. Index: [results/README.md](results/README.md). |
 | `figures/` | Figures regenerated from stored results with the shared style. |
-| `scripts/` | Command-line tools: audits, provenance checks, environment check, figure regeneration. |
+| `scripts/` | Command-line tools: audits, provenance checks, environment check, CPLEX runtime check, Eq. (40) validation, figure regeneration. |
 | `tests/` | `unit/` (fast, no data) and `integration/` (read stored artefacts; no training). |
 | `provenance/` | SHA-256 manifests of historical artefacts and the recorded protocol digests. |
 | `requirements/` | Extra packages and the exact WSL2 environment record. |
-| `docs/` | Installation, running experiments, methodology, troubleshooting, reproducibility, Stage II preparation and the refactoring report. |
+| `docs/` | Installation, running experiments, methodology, troubleshooting, reproducibility, Stage II preparation, the Stage II compliance audit, the Eq. (40) implementation report and the refactoring report. |
 | `smoke_test_fl.py`, `instalar_experimento_10.py` | Legacy root scripts kept because notebooks 06 and 10 execute them. |
 
 ## Technologies

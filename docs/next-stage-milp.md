@@ -10,6 +10,15 @@ The formulation itself is now implemented and validated without CPLEX
 (notebook 19, [milp-formulation.md](milp-formulation.md)); no realistic
 instance has been solved.
 
+> **Status (2 December 2026).** The formulation of notebook 19 is the
+> auxiliary aggregate-capacity sub-model. The supervisor's full Eq. (40) is
+> now implemented offline in `fl_downlink/ofdma_milp.py`, with CPLEX as the
+> main solver and HiGHS and enumeration as independent checks. The academic
+> CPLEX Optimization Studio 22.2.0 is installed in WSL2; Python's use of it is
+> verified with `scripts/check_cplex_runtime.py`. See
+> [eq40-implementation-report.md](eq40-implementation-report.md) and
+> [stage2-compliance-audit.md](stage2-compliance-audit.md).
+
 ## 1. What is ready
 
 | Component | Where | Status |

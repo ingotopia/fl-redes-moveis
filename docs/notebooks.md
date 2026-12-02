@@ -30,7 +30,7 @@ opens Stage II, and notebooks 20 and 21 are structures only (not executed).
 | 17 | `17_multi_step_forecasting.ipynb` | How do errors evolve from one to three TTIs ahead? | no | `results/multi_step_forecasting/` |
 | 18 | `18_buffer_simulation.ipynb` | How do losses and delays respond to load, buffer size, arrival variability and simple rules? Rolling-horizon interface check | no | `results/buffer_simulation/` |
 | 19 | `19_milp_mathematical_formulation.ipynb` | Does the MILP describe the simulated buffers exactly? Formulation, exact tail drop, lexicographic objective, validation without CPLEX | no | `results/milp_formulation/` |
-| 20 | `20_milp_buffer_management.ipynb` | *Structure only:* CPLEX solver for the formulation, acceptance criteria | — | — |
+| 20 | `20_milp_buffer_management.ipynb` | *Structure only:* offline Eq. (40a)–(40p) with CPLEX (OFDMA, MCS, energy, battery, buffers); acceptance criteria B1–B7 | — | — |
 | 21 | `21_predictive_buffer_evaluation.ipynb` | *Structure only:* evaluation of forecast-driven decisions against rules and an oracle | — | — |
 
 Notes:
