@@ -22,8 +22,8 @@ was updated with this work.
 
 | Question | Answer |
 |---|---|
-| Which equations were implemented? | All of Eq. (40a)–(40p), literally, with Document A's indices, symbols and SI units, in `fl_downlink/ofdma_milp.py`. Also the supporting Eqs. (1)–(3), (10)–(12), (20)–(21), (28), (35) and (38), and the harvesting chain of Eqs. (6)–(7) as a sampler that needs its parameters (none is published). |
-| Which tests were run? | 189 new tests in three files. In the sandbox, 177 ran and passed, and the 12 that need the `cplex` module were skipped. In WSL2 every test passed, the CPLEX tests included: 378 after the corrections, with no warning. The sandbox suite now gives 358 passed, 20 skipped (8 need PyTorch, 12 need CPLEX). Also `scripts/validate_eq40.py`, with HiGHS in the sandbox and with CPLEX in WSL2. |
+| Which equations were implemented? | All of Eq. (40a)–(40p), literally, with Document A's indices, symbols and SI units, in `fl_downlink/ofdma_milp.py`. Also the supporting Eqs. (1)–(3), (10)–(12), (20)–(21), (28), (35) and (38). The base article's harvesting chain (Eqs. (6)–(7)) is not implemented. Document A (Section 3.4) places it outside the MILP, and H_i enters Eq. (40) as an exogenous sequence (decision of 2 December 2026). |
+| Which tests were run? | 185 new tests in three files. In the sandbox, 173 ran and passed, and the 12 that need the `cplex` module were skipped. In WSL2 every test passed, the CPLEX tests included: 378 on 2 December 2026, with no warning; that count included the 5 tests of the harvest sampler removed afterwards. The sandbox suite now gives 354 passed, 20 skipped (8 need PyTorch, 12 need CPLEX). Also `scripts/validate_eq40.py`, with HiGHS in the sandbox and with CPLEX in WSL2. |
 | What was obtained? | Correctness evidence only. HiGHS matched exhaustive enumeration on 70 random tiny instances, and every solution passed an independent verifier. The weight Ω gave the same (D, Φ) as a two-stage lexicographic solve on every instance. Packet decisions replayed identically in `BufferSimulator`. In WSL2, CPLEX 22.2.0.0 (full edition) matched enumeration on the 30 instances of part A and solved the scale fixture to optimality up to T = 12 (27,504 variables) in 2.7–11.5 s. Solver timings on the labelled synthetic fixture are sizing evidence, not results (sections 4.4 and 7.1). |
 | Which constraints still have problems? | None is implemented incorrectly. Section 6 lists properties of the published formulation that affect how results must be read: redundant rows, energy not being priced, free non-storage of harvest, and the interaction of Ω with the MIP-gap tolerance. One numerical hazard, energies far below the solver tolerances when written in joules, was found and fixed (section 5.3). The first CPLEX validation exposed a false positive of the verifier, which compared rounded integers with an unrounded battery; it was fixed (section 7.1). |
 | Which decisions remain open? | D1 (online channel and energy information), a new D2b (how a plan made with forecasts is executed when the realised arrivals differ), D3 (scenario parameters the article does not give), D4 (integer rule for forecasts) and D5 (solver budget, tolerances and tie-breaking). See section 8. |
@@ -34,7 +34,7 @@ was updated with this work.
 |---|---|
 | `fl_downlink/ofdma_milp.py` (new) | `Eq40Instance` (SI units, validation, Eqs. (2)–(3), disabled links, Ω); `build_eq40_model` (one labelled row per scalar constraint); `verify_solution` (independent formula-level check); `brute_force_optimum` (exhaustive enumeration); `solve_highs`, `solve_highs_lexicographic`, `solve_cplex`, `cplex_payload`; `derive_states`; `trajectory`; `replay_with_buffer_simulator` |
 | `fl_downlink/cplex_runtime.py` (new) | Which CPLEX Python uses: module path and versions, a size probe above the Community Edition limits, classification of error 1016, discovery of the COS installation, library hashes |
-| `fl_downlink/ofdma_parameters.py` (new) | Base-article parameters with their units as printed and their sources, the unit analysis, the list of missing parameters, the harvesting sampler of Eqs. (6)–(7), and two labelled fixtures (tiny, for enumeration; scale, for solver sizing) |
+| `fl_downlink/ofdma_parameters.py` (new) | Base-article parameters with their units as printed and their sources, the unit analysis, the list of missing parameters, and two labelled fixtures (tiny, for enumeration; scale, for solver sizing) |
 | `scripts/check_cplex_runtime.py` (new) | Report and verdict: `full_edition`, `community_edition` or not installed |
 | `scripts/validate_eq40.py` (new) | Part A, correctness with three solvers; part B, sizing on the scale fixture. Writes `results/eq40_validation/validation-<timestamp>.json` |
 | `tests/unit/test_ofdma_milp.py`, `test_cplex_adapter.py`, `test_ofdma_parameters.py`, `_fake_cplex.py` (new) | Tests (section 4); `_fake_cplex.py` is a stand-in for the subset of the CPLEX API that the adapter uses, solving with HiGHS |
@@ -88,7 +88,7 @@ SciPy 1.18.1, 2 CPUs).
 |---|---|---|
 | `test_ofdma_milp.py` | 145, all passed | Units and derived quantities: Eqs. (2) and (3), including Document A's 2 W × 0.01 s = 0.02 J; τr in bits; Ω; dB to linear; 23 invalid inputs. One structural test per row family (40b)–(40l) and one for the domains (40m)–(40p), with coefficients, senses and right-hand sides checked by hand. One mutation test per constraint: a feasible point is perturbed so that the constraint fails, and both the matrix and the independent verifier must report exactly the expected families. Behaviour, solved with HiGHS: subcarrier exclusivity, a user with no enabled link, MCS choice under scarce energy, no subcarrier without packets, empty battery, energy causality, Document A's battery example, energy (Eq. (35)) and packet (Eq. (12)) balances, lexicographic priority. Agreement with enumeration on 40 random instances, with the BufferSimulator replay on 15, JSON records, the microjoule regression tests, the near-integer regression tests of section 7.1, and the round trip of instance records |
 | `test_cplex_adapter.py` | 30: 18 passed and 12 skipped here; all 30 passed in WSL2 | The data handed to CPLEX reproduces the matrix exactly, with senses following the equations. Two-sided rows are refused. Error 1016 and licence errors are classified. COS installations are discovered, also from PATH whatever their name, and library hashes are matched. The licence environment is recorded without secrets. The adapter's round trip, the error-1016 path and the size-probe verdicts are exercised with the stand-in. Skipped without CPLEX: that the module is the full runtime, agreement with HiGHS and enumeration on 10 instances, and the sizes and settings recorded by CPLEX |
-| `test_ofdma_parameters.py` | 14, all passed | Base-article table and units, the unit of r must be chosen explicitly, harvesting chain of Eqs. (6)–(7), pending parameters have no value, labelled fixtures |
+| `test_ofdma_parameters.py` | 10, all passed | Base-article table and units, the unit of r must be chosen explicitly, the list of pending parameters, the absence of a Markov generator, labelled fixtures |
 
 Mutation tests require that each perturbation is reported as exactly the
 expected set of families. Where a constraint is implied by others, it cannot
@@ -179,9 +179,13 @@ notebook 20 are fixed.
 `fl_downlink/ofdma_parameters.py` records the published values with their
 units as printed. These are N = 15, J = 10, M = 16 (15 positive-rate levels),
 T from 3 to 12, cell radius 467 m, minimum distance 70 m and σ² = 4.74·10⁻¹⁶ W.
-Gains lie between 10⁻¹⁰ and 10⁻⁸, H_max is 112 mW and B_max 208 mW. The chain
-has S = 7 states of 16 mW each. Each setting has 3,000 instances, solved with
-CPLEX. The extension's own parameters (ℓ, F_j, Q₀, A) come from Document A,
+Gains lie between 10⁻¹⁰ and 10⁻⁸, H_max is 112 mW and B_max 208 mW. Each
+setting has 3,000 instances, solved with CPLEX. The article generates its
+harvest profiles with a 7-state Markov chain. Document A (Section 3.4) states
+that this chain is not part of the proposed MILP: a harvest sequence, however
+generated, is a parameter of the offline instance. The project does not
+implement the chain, and H_i is an exogenous input of Eq. (40)
+(decision of 2 December 2026). The extension's own parameters (ℓ, F_j, Q₀, A) come from Document A,
 which defines them without values.
 
 * **Rates.** The article prints "r in bps". Every printed rate equals
@@ -199,18 +203,31 @@ which defines them without values.
   not given.
 * **Energy budget (derived from published values, not an experiment).** At
   the top MCS and the smallest printed gain, one allocation needs
-  σ²γ/α = 0.52 mW, and all 15 subcarriers together need 7.8 mW. Harvest
-  states are 16 mW wide (0–112 mW). With the published magnitudes, the energy
-  rows can bind only in the lowest harvest state or for gains below the
-  printed range. The parameter decisions should take this into account.
+  σ²γ/α = 0.52 mW, and all 15 subcarriers together need 7.8 mW, against an
+  article harvest of up to 112 mW. With the published magnitudes, the energy
+  rows can bind only in TTIs whose harvest is below about 8 mW, or for gains
+  below the printed range. The generation of the H_i sequences should take
+  this into account.
 
 ### 5.2 Missing parameters (D3)
 
-These are not given and have no default anywhere in the code: τ; the unit of
-r; ℓ; b₀; the transition matrix and initial distribution of the harvesting
-chain; the channel model behind α (path loss, shadowing, fading, variation
-per subcarrier); F_j; Q₀; the source of A; and a maximum transmit power,
-which Eq. (40) does not use anyway.
+Only the physical and experimental parameters that an instance needs remain
+pending. None has a default anywhere in the code, and they are to be
+discussed with the supervisor before the definitive experiments:
+
+* the TTI duration τ;
+* the units of the MCS table: r, and the linear reading of γ;
+* how the channel gains α are generated (path loss, shadowing, fading,
+  variation per subcarrier);
+* how the exogenous harvest sequences H_i are generated or obtained;
+* the packet size ℓ and the buffer capacities F_j;
+* the initial conditions b₀ and Q₀;
+* the source of the arrivals A.
+
+Removed from the list (decision of 2 December 2026): the transition matrix and the
+initial distribution of the article's Markov chain, and the reproduction of
+its seven states, because the chain is not part of Eq. (40). The maximum
+transmit power was also removed, because Eq. (40) does not use it.
 
 ### 5.3 Energy unit of the matrix (hazard found and fixed)
 
@@ -387,7 +404,7 @@ Only the probe's verdict is, and it is recorded in section 7.1.
 | D1 | Online information on channel gains and harvested energy for the TTIs of each window | Pending. The offline model uses perfect knowledge. Nothing in the code supplies future α or H to an online plan. |
 | D2 | Planning window | **Resolved.** At the end of TTI t, Eq. (40) over TTIs t + 1, …, t + H from (Q_t, b_t), with Â_{t+h\|t}, h = 1, …, H, executing only the decision of TTI t + 1. Each window is an `Eq40Instance` with Q₀ = Q_t, b₀ = b_t and A = the forecasts, so the module needs no change. |
 | D2b | Executing a plan made with forecasts when the realised A_{t+1} differs from Â_{t+1\|t} (new) | Pending. The planned s_{t+1} can exceed the admitted queue, and the simulator rejects such a service. Possible rules include serving min(s, Q̃) with the planned subcarriers, or re-solving TTI t + 1 with the realised arrivals. Only notebook 21 is affected. |
-| D3 | Scenario parameters | Partly resolved. The base article was consulted and its values recorded; the missing parameters are listed in section 5.2, and the unit of r and the inferred linear γ need confirmation. |
+| D3 | Scenario parameters | Partly resolved. The base article was consulted and its values recorded. The article's Markov chain is excluded (decision of 2 December 2026), so H_i is exogenous. The remaining parameters are listed in section 5.2, to be discussed with the supervisor; the unit of r and the inferred linear γ need confirmation. |
 | D4 | Integer rule for forecast arrivals | Pending (online only). |
 | D5 | Solver budget and tie-breaking | Pending: time limit per instance, gap setting (section 6), threads, and whether energy or ω get a tie-break. The integrality tolerance can also be lowered from CPLEX's 10⁻⁵ if exact integer plans are preferred to the allowance of section 7.1. |
 | D6 | CPLEX licence | **Resolved and verified** in WSL2: full edition, runtime 22.2.0.0 from the academic installation (section 7.1). |

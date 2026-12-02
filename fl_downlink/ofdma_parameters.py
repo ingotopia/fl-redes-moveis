@@ -37,7 +37,6 @@ __all__ = [
     "article_mcs",
     "energy_per_tti_j",
     "random_tiny_fixture",
-    "sample_markov_harvest",
     "synthetic_scale_fixture",
 ]
 
@@ -86,7 +85,9 @@ ARTICLE_PARAMETERS = {
                        "only if every energy is converted with the same tau"),
     "b_max": Parameter("B_max", 208.0, "mW (as printed)", ARTICLE_SOURCE, "published", "same remark as H_max"),
     "markov_states": Parameter("S", 7, "states", ARTICLE_SOURCE, "published",
-                               "each state is an interval of 16 mW (= 112 / 7), Eq. (7) of Document A"),
+                               "the article's harvest chain, recorded for completeness and not used: it is not "
+                               "part of Eq. (40) (Document A, Section 3.4), and the project takes H_i as an "
+                               "exogenous sequence (decision of 2 December 2026)"),
     "solver": Parameter("-", "CPLEX", "-", ARTICLE_SOURCE, "published"),
     "gamma_unit": Parameter(
         "gamma_m", "linear", "-", ARTICLE_SOURCE, "inferred",
@@ -100,18 +101,20 @@ ARTICLE_PARAMETERS = {
 }
 
 PENDING = {
-    "tau_s": "TTI duration tau: not given (used only as a conversion factor).",
-    "rate_unit": "Unit of r: printed 'in bps', but the values are bits per resource block per 1 ms (see rate_reading).",
-    "packet_size_bits": "ell: extension parameter of Document A; no value.",
-    "initial_battery_j": "b0: not given numerically.",
-    "transition_matrix": "P_{l,k} of Eq. (6): defined symbolically only.",
-    "initial_state_distribution": "Marginal vector of the harvest chain: not given.",
-    "channel_model": "Model behind alpha (path loss, shadowing, fading, per-subcarrier variation): only the range "
-                     "1e-10..1e-8 is printed.",
-    "buffer_capacity": "F_j: extension parameter of Document A; no value.",
-    "arrivals_source": "A_{i,j}: extension parameter; which traffic (Stage I synthetic traffic?) feeds Eq. (40).",
-    "initial_queue": "Q_{0,j}: extension parameter; no value.",
-    "max_transmit_power": "Not given in the article; not used by Eq. (40).",
+    # Physical and experimental parameters an Eq. (40) instance needs and that are not settled.
+    # To be discussed with the supervisor before the definitive experiments.
+    "tau_s": "TTI duration tau: not given (the article uses tau only as a conversion factor).",
+    "rate_unit": "Units of the MCS table: r is printed 'in bps' but equals bits per resource block per 1 ms "
+                 "(see rate_reading); the linear reading of gamma also needs confirmation.",
+    "channel_model": "Channel gains alpha[i, n, j]: how they are generated (path loss, shadowing, fading, variation "
+                     "per subcarrier); only the range 1e-10..1e-8 is printed.",
+    "harvest_sequences": "Harvest sequences H_i: how the exogenous sequences are generated or obtained. The article's "
+                         "Markov chain is not part of Eq. (40) (Document A, Section 3.4) and is not used.",
+    "packet_size_bits": "Packet size ell: extension parameter of Document A; no value.",
+    "buffer_capacity": "Buffer capacities F_j: extension parameter of Document A; no value.",
+    "initial_battery_j": "Initial battery b0: not given numerically.",
+    "initial_queue": "Initial queues Q_{0,j}: extension parameter; no value.",
+    "arrivals_source": "Arrivals A_{i,j}: which traffic (Stage I synthetic traffic?) feeds Eq. (40).",
 }
 
 
@@ -136,33 +139,6 @@ def energy_per_tti_j(power_mw: float, tau_s: float) -> float:
     if not tau_s > 0:
         raise ValueError("tau_s must be positive.")
     return float(power_mw) * 1e-3 * float(tau_s)
-
-
-def sample_markov_harvest(transition_matrix, initial_distribution, h_max_j: float, n_tti: int, rng) -> tuple:
-    """Harvest profile of Document A, Eqs. (6)-(7); every input is required (none is published).
-
-    ``K_1 ~ initial_distribution``, ``K_i | K_{i-1} = l ~ P[l, :]`` and
-    ``H_i | K_i = k ~ U((k - 1) H_max / S, k H_max / S)``. States are returned 1-based.
-    """
-
-    P = np.asarray(transition_matrix, dtype=float)
-    start = np.asarray(initial_distribution, dtype=float)
-    if P.ndim != 2 or P.shape[0] != P.shape[1]:
-        raise ValueError("transition_matrix must be square (S x S).")
-    if np.any(P < 0) or not np.allclose(P.sum(axis=1), 1.0):
-        raise ValueError("transition_matrix must be row-stochastic.")
-    if start.shape != (P.shape[0],) or np.any(start < 0) or not np.isclose(start.sum(), 1.0):
-        raise ValueError("initial_distribution must be a probability vector of length S.")
-    S = P.shape[0]
-    states = np.empty(n_tti, dtype=np.int64)
-    state = rng.choice(S, p=start)
-    for i in range(n_tti):
-        if i > 0:
-            state = rng.choice(S, p=P[state])
-        states[i] = state + 1
-    width = float(h_max_j) / S
-    harvest = (states - 1) * width + rng.uniform(0.0, width, n_tti)
-    return states, harvest
 
 
 def random_tiny_fixture(rng, *, T=None, N=None, J=None, M=None) -> Eq40Instance:
@@ -203,7 +179,7 @@ def synthetic_scale_fixture(T: int, *, seed: int, energy_scale: float = 1.0, mea
     gain range, H_max and B_max (as printed). Placeholders, chosen only so that
     the instance is well posed: tau = 1 ms, r read as kbit/s per resource block,
     ell = 400 bits, gains log-uniform over the printed range, harvest i.i.d.
-    uniform on [0, H_max tau] (the article's Markov chain is not published),
+    uniform on [0, H_max tau] (how the exogenous H_i sequences are generated is pending),
     b0 = 0, F = 10, Q0 = 0 and Poisson(``mean_arrivals``) arrivals per user and
     TTI. ``energy_scale`` multiplies the harvest and the battery capacity, and
     ``mean_arrivals`` sets the load; both only make the instance harder to solve.

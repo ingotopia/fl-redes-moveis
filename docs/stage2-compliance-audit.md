@@ -85,7 +85,7 @@ notebooks are unchanged, and the provenance check reports 20/20.
 | MCS selection | PENDING → **COMPLIANT (offline)** | **Update:** x[i,n,j,m] over M₊; rates and thresholds checked against Eq. (1); `test_mcs_choice_follows_the_energy_available` | the article's r_m and γ_m are recorded, but the unit of r is pending | D3 |
 | Channel gains | PENDING → **COMPLIANT as offline input**; generator BLOCKED | **Update:** α[i,n,j] is validated; a zero gain disables the link, never divided | the channel model is not published | D3 |
 | Power and energy cost | PENDING → **COMPLIANT** | **Update:** `Eq40Instance.required_power_w` (Eq. (2)) and `energy_j` (Eq. (3)); Document A's 2 W × 0.01 s = 0.02 J is tested | written in joules, energies were below solver tolerances; fixed with an energy unit (report §5.3) | done |
-| Energy harvesting | PENDING → **COMPLIANT as offline input**; profile BLOCKED | **Update:** H_i is an input; `ofdma_parameters.sample_markov_harvest` implements Eqs. (6)–(7) and needs P, the initial distribution and H_max | the transition matrix is not published | D3 |
+| Energy harvesting | PENDING → **COMPLIANT (offline input)** | **Update:** H_i is an exogenous input of Eq. (40). The base article's Markov chain is out of scope: Document A (§3.4) places it outside the MILP, and the project does not implement it (decision of 2 December 2026). | how the H_i sequences are generated | D3 |
 | Battery | PENDING → **COMPLIANT (offline)** | **Update:** rows `40k.lower`, `40k.upper` and `40l`, bounds (40m); mutation and behaviour tests | ω may exceed the overflow (Document A §8.5), so battery trajectories are not unique | report §6; D5 |
 | Buffers | COMPLIANT (sub-model) → **COMPLIANT** | **Update:** rows `40d`–`40g` in Document A's indexing; replay in `BufferSimulator` | none | keep |
 | Tail drop | COMPLIANT (sub-model) → **COMPLIANT** | **Update:** rows `40h` and `40i`; mutation tests, including a voluntary drop | none | keep |
@@ -188,7 +188,7 @@ x, b and ω.
 | Eqs. | Content | Status (**update**) | Evidence |
 |---|---|---|---|
 | (1)–(5) | MCS ordering, required power, energy per configuration, allocation variable, allocated power | **COMPLIANT** | Eq. (1) validated by `Eq40Instance`; (2)–(3) `required_power_w`, `energy_j`; (4) x; (5) power of each allocation in `trajectory` |
-| (6)–(7) | Markov harvesting profile | **IMPLEMENTED; BLOCKED for use** | `ofdma_parameters.sample_markov_harvest` requires P, the initial distribution and H_max, none of which is published (D3); tests in `test_ofdma_parameters.py` |
+| (6)–(7) | Markov harvesting profile of the base article | **OUT OF SCOPE** (decision of 2 December 2026) | Document A (§3.4): the chain is not a variable of the MILP, and a harvest sequence, however generated, is a parameter of the offline instance. Not implemented: H_i is exogenous. A sampler written earlier was removed. |
 | (8a)–(8f) | base-article ILP | PENDING (useful as a calibration test, not a deliverable) | none |
 | (10)–(12) | admission, conservation, cumulative balance | COMPLIANT | at audit: `buffers.conservation_residual`; **update:** packet-balance residual of `verify_solution` |
 | (13)–(14) | Φ on queues after transmission; mean backlog | **COMPLIANT in Eq. (40)**; PARTIAL in the simulator metrics | Q is the queue after transmission in (40a); `buffers.summarise` still uses queues after admission |
@@ -393,9 +393,9 @@ or priority constraint was added, and Eq. (40) has none.
   passed, twice, with one deprecation warning from test code. There are no
   CPLEX tests yet; when they exist they need their own marker, so that the
   Stage I suite keeps running without CPLEX.
-  **Update:** 189 tests were added for Eq. (40) in `test_ofdma_milp.py`,
+  **Update:** 185 tests were added for Eq. (40) in `test_ofdma_milp.py`,
   `test_cplex_adapter.py` and `test_ofdma_parameters.py`. In the sandbox the
-  suite gives 358 passed and 20 skipped: 8 tests need PyTorch and 12 need
+  suite gives 354 passed and 20 skipped: 8 tests need PyTorch and 12 need
   CPLEX. The CPLEX tests carry the `requires_cplex` marker. In WSL2 every
   test passed, the CPLEX tests included (report §7.1).
 * **CPLEX.** Neither environment had CPLEX at the time of the audit. The
@@ -450,7 +450,7 @@ Only decisions that still need a methodological definition are listed.
 | D1 | Online information on channel gains and harvested energy, for the current and future TTIs | (i) current TTI known, future by persistence; (ii) current TTI known, future by the expected value of the generator; (iii) future known, reported only as an oracle, never as online. None is implemented. **Update:** offline uses perfect knowledge (decision 4). Online is still open, and no code supplies future α or H. |
 | D2 | Planning window of the rolling model | **Resolved** (2 December 2026): option (d) of section 5.3, planning at the end of TTI t for TTIs t + 1, …, t + H and executing the first decision only |
 | D2b | Executing a plan made with forecasts when the realised A_{t+1} differs from Â_{t+1\|t} (**update**, new) | The planned s_{t+1} can exceed the admitted queue, and `BufferSimulator` rejects such a service. Options include serving min(s, Q̃) with the planned subcarriers, or re-solving TTI t + 1 with the realised arrivals. Only notebook 21 is affected. |
-| D3 | Numerical scenario | N; M₊ with r_m and γ_m; τ; σ²; ℓ; the channel model for α; the harvesting chain (S, P, H_max); B_max; b_0; F_j; J. Document A defines the symbols but not the values, and the base article was not available. **Update:** the base article was consulted. Its values and the missing parameters are in `fl_downlink/ofdma_parameters.py` and in report section 5; the unit of r and the linear reading of γ need confirmation. |
+| D3 | Numerical scenario | N; M₊ with r_m and γ_m; τ; σ²; ℓ; the channel model for α; the harvesting chain (S, P, H_max); B_max; b_0; F_j; J. Document A defines the symbols but not the values, and the base article was not available. **Update:** the base article was consulted. Its values and the missing parameters are in `fl_downlink/ofdma_parameters.py` and in report section 5; the unit of r and the linear reading of γ need confirmation. **Update (decision of 2 December 2026):** the Markov chain (S, P, initial distribution) is removed from the list. It is not part of Eq. (40) (Document A, §3.4), and H_i is exogenous. Still open, to be discussed with the supervisor: τ; the units of the MCS table; the generation of α and of the H_i sequences; ℓ and F_j; b₀ and Q₀; the source of A. |
 | D4 | Integer rule for forecast arrivals, since Eq. (40) needs A ∈ ℤ≥0 | rint of the mean (current), the Poisson median at h = 1, or an upper quantile |
 | D5 | Solver budget and tie-breaking | time limit per epoch, MIP-gap tolerance, fallback at the limit, deterministic choice among optimal plans. **Update:** for exact lexicographic optima use a relative gap of 0 with an absolute gap of 0.999, or the two-stage solve. Energy and ω are not priced by (40a), so any tie-break on them would be a new criterion (report §6). |
 | D6 | CPLEX licence (a resource) | **Resolved and verified:** academic COS 22.2.0 in WSL2; `scripts/check_cplex_runtime.py` reports the full edition (report §7.1). |
@@ -509,8 +509,9 @@ of Φ and gets no extra penalty.
   Infeasible decisions are rejected, never corrected.
 * **P1-3. Scenario generators** for channel gains and for the Markov
   harvesting profile of Eqs. (6)–(7), seeded and recorded. Blocked by D3.
-  **Update:** the harvesting sampler exists and requires its parameters; the
-  channel generator waits for D3.
+  **Update:** no Markov generator (decision of 2 December 2026; Document A §3.4):
+  H_i is exogenous, and the sampler written earlier was removed. The
+  generation of α and of the H_i sequences waits for D3.
 * **P1-4. Timing adapter** and the checks of section 5.2 in the test suite.
   **Update: done** (`replay_with_buffer_simulator` and its tests).
 * **P1-5. Install DOcplex and CPLEX in WSL2,** record their versions and

@@ -50,48 +50,28 @@ def test_power_printed_in_mw_converts_to_joules_per_tti():
         op.energy_per_tti_j(112.0, 0.0)
 
 
-def test_pending_parameters_have_no_value_in_the_registry():
+def test_pending_parameters_are_the_physical_and_experimental_ones():
+    # Decision of 2 December 2026: only the physical and experimental parameters an instance
+    # really needs stay pending; the base article's Markov chain is not among them.
+    assert set(op.PENDING) == {
+        "tau_s", "rate_unit", "channel_model", "harvest_sequences", "packet_size_bits", "buffer_capacity",
+        "initial_battery_j", "initial_queue", "arrivals_source",
+    }
     for key in op.PENDING:
         assert key not in op.ARTICLE_PARAMETERS or op.ARTICLE_PARAMETERS[key].value is None
-    for key in ("tau_s", "packet_size_bits", "initial_battery_j", "transition_matrix", "channel_model",
-                "rate_unit", "buffer_capacity", "arrivals_source"):
-        assert key in op.PENDING
+
+
+def test_harvest_is_exogenous_and_no_markov_generator_exists():
+    # Document A, Section 3.4: the chain is not part of the MILP; H_i is a parameter of the instance.
+    assert not hasattr(op, "sample_markov_harvest")
+    assert not any("markov" in name.lower() for name in op.__all__)
+    assert "not part of Eq. (40)" in op.PENDING["harvest_sequences"]
+    assert "not used" in op.ARTICLE_PARAMETERS["markov_states"].note
 
 
 def test_every_published_value_carries_its_source_and_unit():
     for key, param in op.ARTICLE_PARAMETERS.items():
         assert param.source and param.unit and param.status in {"published", "inferred", "derived"}, key
-
-
-def test_markov_harvest_stays_inside_the_state_interval_eq7():
-    S, h_max = 7, 0.112
-    stay = np.eye(S)
-    for k in (1, 4, 7):
-        start = np.zeros(S)
-        start[k - 1] = 1.0
-        states, harvest = op.sample_markov_harvest(stay, start, h_max, 200, np.random.default_rng(k))
-        assert np.all(states == k)
-        assert np.all(harvest >= (k - 1) * h_max / S) and np.all(harvest <= k * h_max / S)
-
-
-def test_markov_harvest_follows_the_transition_matrix_eq6():
-    S = 3
-    cycle = np.roll(np.eye(S), 1, axis=1)  # 1 -> 2 -> 3 -> 1
-    states, _ = op.sample_markov_harvest(cycle, np.array([1.0, 0.0, 0.0]), 0.03, 9, np.random.default_rng(0))
-    np.testing.assert_array_equal(states, [1, 2, 3, 1, 2, 3, 1, 2, 3])
-
-
-@pytest.mark.parametrize(
-    "matrix, start, message",
-    [
-        (np.full((2, 2), 0.6), np.array([1.0, 0.0]), "row-stochastic"),
-        (np.eye(2), np.array([0.5, 0.6]), "initial_distribution"),
-        (np.eye(3)[:2], np.array([1.0, 0.0]), "square"),
-    ],
-)
-def test_markov_harvest_rejects_invalid_chains(matrix, start, message):
-    with pytest.raises(ValueError, match=message):
-        op.sample_markov_harvest(matrix, start, 0.1, 5, np.random.default_rng(0))
 
 
 def test_scale_fixture_is_labelled_and_exceeds_the_community_edition_limits():
