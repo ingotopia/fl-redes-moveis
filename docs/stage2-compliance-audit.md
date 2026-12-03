@@ -33,6 +33,13 @@ script `scripts/audit_stage2_compliance.py` that reproduces its numbers.
   executable: consistency tests and exploratory runs on the training
   partition, with the publication candidates locked until the protocol is
   frozen. D3 moves from BLOCKED to **PROPOSED, PENDING REVIEW**.
+* **Update 3 (3 December 2026, CPLEX run of notebook 20):** the exploratory
+  run with CPLEX 22.2.0.0 at the full level
+  (`results/eq40_offline/exploratory/20261203T214646Z-cplex/`) passes all 14
+  acceptance criteria, B1 and B2 included. Wherever CPLEX and the HiGHS
+  cross-check both prove optimality, they agree exactly. 38 of the 96 solves
+  stopped at the 60 s / 300 s limits, so the handling of stopped solves (H9)
+  has to be decided before the publication candidates are run.
 
 Status labels: **COMPLIANT** (*conforme*: implemented and validated by
 executed tests); **PARTIAL** (*parcial*: implemented incompletely);
@@ -98,7 +105,7 @@ notebooks are unchanged, and the provenance check reports 20/20.
 | Buffers | COMPLIANT (sub-model) → **COMPLIANT** | **Update:** rows `40d`–`40g` in Document A's indexing; replay in `BufferSimulator` | none | keep |
 | Tail drop | COMPLIANT (sub-model) → **COMPLIANT** | **Update:** rows `40h` and `40i`; mutation tests, including a voluntary drop | none | keep |
 | Objective | PARTIAL → **COMPLIANT (offline)** | **Update:** (40a) with Ω = 1 + T Σ_j F_j; the two-stage lexicographic solve gives the same (D, Φ) on 70/70 instances | with the default relative MIP gap, Φ may stop above its optimum | D5: relative gap 0 with absolute gap 0.999 |
-| Offline scenario | PENDING / BLOCKED → **IMPLEMENTED; CPLEX run pending** | **Update:** `solve_cplex`, `scripts/check_cplex_runtime.py`, `scripts/validate_eq40.py`; notebook 20 re-scoped | no experiment yet; scenario parameters open | run in WSL2 (report §7); D3. **Update 2:** exploratory runs in notebook 20 (`results/eq40_offline/exploratory/`); candidates after the freeze |
+| Offline scenario | PENDING / BLOCKED → **IMPLEMENTED; exploratory CPLEX run done** | **Update:** `solve_cplex`, `scripts/check_cplex_runtime.py`, `scripts/validate_eq40.py`; notebook 20 re-scoped | no experiment yet; scenario parameters open | run in WSL2 (report §7); D3. **Update 2:** exploratory runs in notebook 20 (`results/eq40_offline/exploratory/`); candidates after the freeze. **Update 3:** CPLEX run `20261203T214646Z-cplex` stored; H9 open |
 | Online H = 1 / H = 3 | PARTIAL / BLOCKED (unchanged) | `rolling_horizon.run_rolling_horizon`; `milp.MilpController` with the reduced model | **Update:** D2 resolved (window t + 1, …, t + H); D1 and the execution rule D2b open | notebook 21 after D1 and D2b |
 | Hybrid architecture | COMPLIANT as delimited → **COMPLIANT, checked against Document B** | **Update:** section 7 | none | keep; no agent (decision 7) |
 | Federated forecasting (decision 3.2) | COMPLIANT | notebook 17; `fl_downlink/forecasting.py`; tests | the INGARCH integer rule differs from the historical Poisson median; documented and quantified in section 6.2 | P2-1 |
@@ -321,7 +328,7 @@ remains open.
 | 17: three-step recursive forecasts | `17_multi_step_forecasting.ipynb` | H = 3 recursion; checkpoints selected by cutoff; eight temporal and leakage checks; MAE and RMSE by horizon; INGARCH, historical mean and persistence; continuous and integer columns kept apart | WSL2 with PyTorch: 740,520 h = 1 comparisons with 0 mismatches; largest difference from the sandbox run 1.9 × 10⁻⁶ in continuous forecasts; integer forecasts identical | COMPLIANT |
 | 18: buffer simulation | `18_buffer_simulation.ipynb` | conservation, limits, tail drop, FIFO, four reference rules, timing, separation of forecasts and realised arrivals | WSL2: 1,920 runs in 88 s; all recorded checks passed | COMPLIANT as a buffer plant; PARTIAL as the evaluation environment for Eq. (40), which needs OFDMA, MCS, energy and battery |
 | 19: formulation | `19_milp_mathematical_formulation.ipynb` | reduced model: sets, parameters, variables, conservation, exact tail drop, lexicographic objective, enumeration, HiGHS cross-check. No OFDMA, MCS, channel, power, energy or battery; §11 describes a resource-block extension in text only. Section numbering skips 13 | WSL2: all assertions passed | DIVERGENT as the main formulation; valid as an auxiliary sub-model once labelled as such. **Update:** the full formulation now lives in `fl_downlink/ofdma_milp.py` and its tests. Relabelling notebook 19 (P0-2) is left to the WSL2 working copy, because the sandbox copy predates its re-execution |
-| 20: offline Eq. (40) with CPLEX | `20_milp_buffer_management.ipynb` | **Update:** Markdown structure re-scoped to the offline Eq. (40) with CPLEX; acceptance criteria B1–B7 declared before any run | none | PENDING (structure ready) |
+| 20: offline Eq. (40) with CPLEX | `20_milp_buffer_management.ipynb` | **Update:** Markdown structure re-scoped to the offline Eq. (40) with CPLEX; acceptance criteria B1–B7 declared before any run. **Update 3:** executable; Part A consistency tests, Part B exploratory runs on the training partition, Part C locked until the protocol is frozen | **Update 3:** WSL2, CPLEX 22.2.0.0, full level: 96 solves (58 optimal, 38 stopped at the limit); all 14 acceptance criteria pass | PARTIAL: exploratory runs done; publication candidates wait for the supervisor's review (H1–H9) |
 | 21: online rolling Eq. (40) | `21_predictive_buffer_evaluation.ipynb` is an evaluation skeleton | Markdown only | none | PENDING; renumber |
 | 22: comparative evaluation | absent | none | none | PENDING |
 

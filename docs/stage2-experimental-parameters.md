@@ -6,13 +6,13 @@ This document sets out the experimental protocol of notebook 20. It covers:
 - the tests that check them;
 - the exploratory runs made with them.
 
-It answers the request of 2 December 2026 ("parametrização e execução dos experimentos do notebook 20").
+It answers the request of 2 December 2026 ("parametrização e execução dos experimentos do notebook 20"). Section 13 was updated on 3 December 2026 with the CPLEX run in WSL2 (`20261203T214646Z-cplex`).
 
 * **Configuration:** `config/stage2/eq40_offline_v1.json`, version 1.0.0, status *draft – pending supervisor review*, `protocol_frozen = false`. Every record of every run stores the SHA-256 digest of the configuration.
 * **Code:**
   - `fl_downlink/stage2_scenario.py` – parameters, scenario builder, calibration, checks and dimensional report;
   - `fl_downlink/stage2_experiments.py` – solver protocol, metrics, runs and manifests.
-* **Tests:** `tests/unit/test_stage2_scenario.py` (45 tests) and `tests/unit/test_stage2_experiments.py` (28 tests); the whole suite gives 427 passed and 20 skipped in the sandbox (8 need PyTorch, 12 need CPLEX).
+* **Tests:** `tests/unit/test_stage2_scenario.py` (45 tests) and `tests/unit/test_stage2_experiments.py` (28 tests); the whole suite gives 427 passed and 20 skipped in the sandbox (8 need PyTorch, 12 need CPLEX), and 447 passed in WSL2.
 * **Notebook:** `notebooks/20_milp_buffer_management.ipynb`:
   - Part A – mathematical and consistency tests;
   - Part B – exploratory runs;
@@ -35,9 +35,9 @@ It answers the request of 2 December 2026 ("parametrização e execução dos ex
 | Channel | 3GPP TR 36.814 macro model on the article's cell (R = 467 m, d ≥ 70 m), with 8 dB shadowing, a 14 dBi base-station antenna and Rayleigh fading per RB and TTI. Before shadowing, 76% of users' large-scale gains fall inside the article's printed range [10⁻¹⁰, 10⁻⁸], and so does the median (section 6, H2). |
 | Energy | There is no Markov chain. H_i is an exogenous sequence in J per TTI: i.i.d. uniform on [0, P_peak], or constant (H3). B_max keeps the article's ratio 208/112 to the peak harvest of one TTI, which assumes both printed powers convert with the same τ (H4). **Finding:** with the article's printed harvest (≤ 112 mW, i.e. up to 112 µJ per 1 ms TTI) the battery constraint almost never binds, because sending on all 15 RBs at the top MCS costs a median of only 8.4 µJ per TTI. The harvest scale is therefore calibrated: 0.381 mW mean, at which the energy-limited capacity is half the radio capacity. The printed scale is kept as an energy-rich reference (section 7, H5). |
 | Traffic and buffers | The Stage I series keep their stations, users and seeds; only the training partition is used for exploration. ℓ = 584 bits, set so that BS2 offers the calibrated energy-limited capacity (H6). F_j = ⌈4 λ_j⌉ (H7). Q₀ = 0 (H8). b₀ = 0 follows the article (section 8). |
-| CPLEX protocol | Runtime 22.2.0.0, academic full edition: one thread, deterministic mode, `randomseed` 2026, relative and absolute gaps 0, 60 s for tests and 300 s for longer offline instances. Each solve runs in its own process so that the recorded peak memory is its own. These are experimental proposals (section 11, H9). |
+| CPLEX protocol | Runtime 22.2.0.0, academic full edition: one thread, deterministic mode, `randomseed` 2026, relative and absolute gaps 0, 60 s for tests and 300 s for longer offline instances. Each solve runs in its own process so that the recorded peak memory is its own. These are experimental proposals (section 11, H9). In the *full* run, 38 of the 96 solves stopped at the limit. |
 | Consistency tests | P1–P7 cover the requested checks: transmissions possible, packet versus radio capacity, conservation, constraint activation, response to channel and harvest, reproducibility, and partition leakage. They are unit tests and Part A of notebook 20 (section 10). |
-| Exploratory runs | Stored from the sandbox: HiGHS, reduced *quick* level, 78 solves, 69 optimal. All acceptance criteria that apply without CPLEX pass. At the calibrated harvest energy binds in most TTIs; RB limits appear for users with good channels; the battery saturates only at the rich level. One instance in six contains a cell-edge user in energy outage (section 13). The CPLEX run in WSL2 (*full* level, up to T = 48) replaces these numbers. |
+| Exploratory runs | Main execution: CPLEX 22.2.0.0 in WSL2, *full* level, 96 solves (58 optimal, 38 stopped at the time limit). All 14 acceptance criteria pass, B1 and B2 included. Cross-check: HiGHS in the sandbox, *quick* level; wherever both solvers prove optimality, drops and backlog agree exactly. At the calibrated harvest energy stops service in almost every TTI at BS1, while at BS2 and BS3 the RBs run out first in about half of the TTIs. At the article's printed scale no TTI is energy-limited. One instance in six contains a cell-edge user in energy outage. **Finding:** with one thread, zero gaps and 60 s, CPLEX does not close T = 6 at BS3 nor most T = 12 instances, so the handling of stopped solves has to be settled before Part C (sections 11 and 13, H9). |
 
 ## 2. Classes of parameters
 
@@ -358,6 +358,11 @@ Eq. (40) prices drops and backlog only. When energy does not bind, a returned pl
 - **Absolute gap.** An absolute gap of 0.999 would prove the same optimum, because the objective is an integer. The protocol uses 0, as requested.
 - **Status.** A solve that stops at the limit is reported with its status, bound and gap, and is never called optimal.
 - **Nature of the values.** These are experimental proposals, not literature requirements. Limits and thread counts can be compared later.
+- **Observed in the CPLEX run.** 38 of the 96 solves of the *full* run stopped at the limit (section 13). Options that leave Eq. (40) unchanged, for the supervisor's choice before Part C:
+  - longer limits for the offline instances;
+  - more threads in CPLEX's deterministic parallel mode, which reproduces the same search for the same model, parameter settings and platform (IBM, *parallel mode switch*);
+  - a deterministic time limit (`dettimelimit`), counted in ticks of work instead of seconds, so that a stopped solve ends at the same point of the same search in every execution on the same platform. The length of a tick varies by platform (IBM, *deterministic time limit*). The ticks of every CPLEX solve are already stored (`record.extra.deterministic_ticks` in the trajectory files);
+  - stopped solves reported with their bound and gap as part of the result, as now.
 
 ## 12. Experimental design of notebook 20
 
@@ -373,36 +378,68 @@ Eq. (40) prices drops and backlog only. When energy does not bind, a returned pl
 
 ## 13. Exploratory results
 
-**Execution stored:** `results/eq40_offline/exploratory/sandbox-highs-quick/`.
+**Executions stored** under `results/eq40_offline/exploratory/`. Both are exploratory numbers on the training partition, not results.
 
-- It ran in the development sandbox, where CPLEX is not installed, so it used HiGHS at the reduced *quick* level:
-  - B.1 at T = 3 and 6;
-  - B.3 and B.4 at T = 3;
-  - no B.2.
-- There were 78 solves plus 4 repeated solves. 69 of the 78 reached the optimum; 9 stopped at the 60 s limit with their bound and gap recorded (T = 6 at BS2 and BS3, and one T = 3 sensitivity instance).
-- Every acceptance criterion that applies without CPLEX passed (B3–B7, P1–P7). B1 and B2 are checked in WSL2.
-- The CPLEX run (*full* level: T up to 48, sensitivity at T = 6) writes its own folder and replaces these numbers.
-- These are exploratory numbers on the training partition, not results.
-- Optimal solves are reproducible (B6). A solve stopped by the time limit returns the incumbent of that moment, which can change slightly with the machine's load: between two sandbox executions one T = 6 instance changed its backlog by one packet.
+| Execution | Environment | Solver and level | Blocks | Solves | Optimal | Stopped at the limit | Acceptance criteria |
+|---|---|---|---|---|---|---|---|
+| `20261203T214646Z-cplex` (main) | WSL2 | CPLEX 22.2.0.0, *full* | B.1 at T = 3, 6, 12 · B.2 at T = 24, 48 · B.3 and B.4 at T = 6 | 96 + 4 repeated | 58 | 38 | all 14 pass, B1 and B2 included |
+| `sandbox-highs-quick` (cross-check) | development sandbox | HiGHS, *quick* | B.1 at T = 3, 6 · B.3 and B.4 at T = 3 · no B.2 | 78 + 4 repeated | 69 | 9 | B3–B7 and P1–P7 pass; B1 and B2 need CPLEX |
 
-**B.1 – incremental horizons** (calibrated harvest, two windows per station, sums over the windows):
+- The CPLEX numbers below are those of the summary generated at the end of notebook 20: B.1 with i.i.d. harvest, and the article-literal level of B.3.
+- The other CPLEX tables (constant profile, B.2, B.3, B.4) are in `summary.csv` and `sensitivity_vs_baseline.csv` of the CPLEX folder. They are not transcribed here yet, so the tables of those blocks below are still the HiGHS ones, marked as such.
 
-| T | Harvest profile | Station | Offered | Served (%) | Drops | Backlog | Energy used / harvested (%) | Energy-limited TTIs | RB-limited TTIs | Optimal / runs | Mean time (s) |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 3 | i.i.d. uniform | BS1 | 35 | 37.1 | 3 | 44 | 92.1 | 6 | 0 | 2/2 | 0.5 |
-| 3 | i.i.d. uniform | BS2 | 73 | 61.6 | 0 | 60 | 99.6 | 3 | 3 | 2/2 | 2.7 |
-| 3 | i.i.d. uniform | BS3 | 101 | 55.4 | 0 | 102 | 99.3 | 3 | 3 | 2/2 | 3.2 |
-| 3 | constant | BS1 | 35 | 48.6 | 0 | 39 | 98.7 | 6 | 0 | 2/2 | 0.6 |
-| 3 | constant | BS2 | 73 | 74.0 | 0 | 46 | 99.3 | 3 | 3 | 2/2 | 0.9 |
-| 3 | constant | BS3 | 101 | 55.4 | 0 | 102 | 99.7 | 3 | 3 | 2/2 | 2.6 |
-| 6 | i.i.d. uniform | BS1 | 66 | 39.4 | 13 | 122 | 98.5 | 11 | 0 | 2/2 | 6.3 |
-| 6 | i.i.d. uniform | BS2 | 149 | 66.4 | 3 | 188 | 99.7 | 6 | 5 | 1/2 | 58.7 |
-| 6 | i.i.d. uniform | BS3 | 200 | 43.5 | 9 | 408 | 99.4 | 5 | 3 | 0/2 | 60.0 |
-| 6 | constant | BS1 | 66 | 48.5 | 9 | 115 | 99.4 | 11 | 0 | 2/2 | 5.4 |
-| 6 | constant | BS2 | 149 | 74.5 | 2 | 146 | 99.9 | 5 | 7 | 0/2 | 60.0 |
-| 6 | constant | BS3 | 200 | 48.0 | 7 | 378 | 99.2 | 3 | 5 | 0/2 | 60.0 |
+**B.1 – incremental horizons, CPLEX** (calibrated harvest, i.i.d. profile, two windows per station, sums over the windows; a row covers 2T TTIs):
 
-**B.3 – one factor at a time** (T = 3, first window, sums over the three stations). The baseline served 47 of 98 packets, with 3 drops and a backlog of 109:
+| T | Station | Offered | Served (%) | Drops | Backlog | Energy-limited TTIs | RB-limited TTIs | The two solves | Mean time (s) |
+|---|---|---|---|---|---|---|---|---|---|
+| 3 | BS1 | 35 | 37.1 | 3 | 44 | 6 | 0 | optimal | 0.1 |
+| 3 | BS2 | 73 | 61.6 | 0 | 60 | 4 | 2 | optimal | 0.5 |
+| 3 | BS3 | 101 | 55.4 | 0 | 102 | 2 | 4 | optimal | 0.9 |
+| 6 | BS1 | 66 | 39.4 | 13 | 122 | 11 | 0 | optimal | 0.4 |
+| 6 | BS2 | 149 | 66.4 | 3 | 187 | 7 | 4 | optimal | 20.3 |
+| 6 | BS3 | 200 | 48.0 | 9 | 368 | 4 | 4 | both at the limit | 60.0 |
+| 12 | BS1 | 136 | 48.5 | 37 | 290 | 22 | 0 | one optimal, one at the limit | 34.3 |
+| 12 | BS2 | 356 | 71.6 | 39 | 510 | 6 | 16 | both at the limit | 60.0 |
+| 12 | BS3 | 431 | 47.6 | 109 | 974 | 9 | 13 | both at the limit | 60.0 |
+
+**Cross-check with HiGHS** on the same instances (T = 3 and 6, i.i.d. profile):
+
+| T | Station | Drops, CPLEX / HiGHS | Backlog, CPLEX / HiGHS | Optimal solves, CPLEX / HiGHS |
+|---|---|---|---|---|
+| 3 | BS1 | 3 / 3 | 44 / 44 | 2 / 2 |
+| 3 | BS2 | 0 / 0 | 60 / 60 | 2 / 2 |
+| 3 | BS3 | 0 / 0 | 102 / 102 | 2 / 2 |
+| 6 | BS1 | 13 / 13 | 122 / 122 | 2 / 2 |
+| 6 | BS2 | 3 / 3 | 187 / 188 | 2 / 1 |
+| 6 | BS3 | 9 / 9 | 368 / 408 | 0 / 0 |
+
+- The offered packets are identical in every row, so both environments built the same arrival windows.
+- In the eight instances that both solvers proved optimal (the first four rows), drops, backlog and served packets agree exactly. Two independent solvers reach the same optimum, which also indicates that both environments drew the same channels and harvests.
+- At T = 6, CPLEX proves both optima of BS2; HiGHS had stopped one of them at 60 s with one more packet of backlog. At BS3 neither solver proves optimality within 60 s. CPLEX's incumbents serve 96 packets instead of 87, with the same drops and 40 fewer packets of backlog.
+- In those eight optimal instances, the counts of energy- and RB-limited TTIs differ at BS2 and BS3 (CPLEX 4 and 2 energy-limited TTIs, HiGHS 3 and 3). Two optimal plans can classify a TTI differently. These counts therefore describe the returned plan and not the instance, as the energy used does (section 10).
+
+**Article-literal harvest** (B.3, CPLEX, T = 6, one window per station): no drop, a backlog of 1 and no energy-limited TTI over the three instances. HiGHS at T = 3 gave the same picture: no drop, a backlog of 1 and every packet served. At the article's printed energy scale the battery constraint is inactive, which is why the scale is calibrated (H5).
+
+**Solves stopped at the time limit.**
+- With one thread, zero gaps and the 60 s / 300 s limits, CPLEX stopped at the limit in 38 of its 96 solves (39.6%). In B.1 with i.i.d. harvest, these are the two T = 6 instances of BS3 and five of the six T = 12 instances. Where the other 31 fall (constant profile, B.2 at 300 s, B.3, B.4) and how large their gaps are is recorded in `runs_all.csv`.
+- A stopped solve returns a verified feasible plan. Ω exceeds any possible sum of queues (Eq. (38)), so its drops are an upper bound on the optimal drops, and its backlog is an upper bound on the optimal backlog when its drops are optimal. The best bound and the gap are recorded.
+- B6 repeats two T = 3 instances, which CPLEX solved to optimality in under a second in B.1. A wall-clock limit can stop the same search at different points, so a stopped solve can return another incumbent in another execution: between two sandbox executions, one HiGHS T = 6 instance changed its backlog by one packet.
+- Part C is configured with T = 12, 24 and 48 at 300 s, and CPLEX already stops at 60 s for most T = 12 instances of B.1. How stopped solves are handled has to be settled before the protocol is frozen (section 11, H9).
+
+**B.1 – constant harvest profile, HiGHS** (quick level; same windows and sums):
+
+| T | Station | Offered | Served (%) | Drops | Backlog | Energy used / harvested (%) | Energy-limited TTIs | RB-limited TTIs | Optimal / runs | Mean time (s) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 3 | BS1 | 35 | 48.6 | 0 | 39 | 98.7 | 6 | 0 | 2/2 | 0.6 |
+| 3 | BS2 | 73 | 74.0 | 0 | 46 | 99.3 | 3 | 3 | 2/2 | 0.9 |
+| 3 | BS3 | 101 | 55.4 | 0 | 102 | 99.7 | 3 | 3 | 2/2 | 2.6 |
+| 6 | BS1 | 66 | 48.5 | 9 | 115 | 99.4 | 11 | 0 | 2/2 | 5.4 |
+| 6 | BS2 | 149 | 74.5 | 2 | 146 | 99.9 | 5 | 7 | 0/2 | 60.0 |
+| 6 | BS3 | 200 | 48.0 | 7 | 378 | 99.2 | 3 | 5 | 0/2 | 60.0 |
+
+In the i.i.d. rows of the HiGHS run, 92.1–99.7% of the harvested energy was spent.
+
+**B.3 – one factor at a time, HiGHS** (quick level, T = 3, first window, sums over the three stations; the CPLEX values at T = 6 are in `sensitivity_vs_baseline.csv`). The baseline served 47 of 98 packets, with 3 drops and a backlog of 109:
 
 | Level | Served (%) | Drops | Backlog | Energy-limited TTIs | RB-limited TTIs | Saturated TTIs |
 |---|---|---|---|---|---|---|
@@ -420,14 +457,14 @@ Eq. (40) prices drops and backlog only. When energy does not bind, a returned pl
 | initial queue ⌊F/2⌋ | 56.1 | 15 | 279 | 7 | 2 | 0 |
 | block fading, 10 TTIs | 45.9 | 3 | 111 | 9 | 0 | 0 |
 
-**B.4 – Stage I seeds** (T = 3, first window, three stations): served 43.9, 48.0, 48.6, 65.1 and 21.7% for seeds 7, 42, 123, 202 and 777. Seed 777 has 19 drops and one instance with a user who can never be served. Each seed changes the arrivals and, through the spawn keys, the channel and harvest draws.
+**B.4 – Stage I seeds, HiGHS** (quick level, T = 3, first window, three stations): served 43.9, 48.0, 48.6, 65.1 and 21.7% for seeds 7, 42, 123, 202 and 777. Seed 777 has 19 drops and one instance with a user who can never be served. Each seed changes the arrivals and, through the spawn keys, the channel and harvest draws.
 
 **What the runs show.**
-1. **Packets are transmitted** in every instance (P1), and every packet decision replays exactly in `BufferSimulator`.
+1. **Packets are transmitted** in every instance (P1), and every packet decision replays exactly in `BufferSimulator` (B3). Both hold in both executions.
 2. **Energy binds at the calibrated level, and the channel decides how much.**
-   - 92–100% of the harvested energy is spent.
-   - Energy limits service in most TTIs. Resource blocks limit it when the users' channels are good (BS2, BS3).
-   - The battery saturates only at the rich level.
+   - In B.1 with CPLEX (i.i.d. harvest), energy stops service in 39 of the 42 TTIs at BS1. At BS2 and BS3 it does so in 17 and 15 TTIs, and the RBs run out first in 22 and 21. These counts describe the returned plans (see the cross-check above).
+   - With HiGHS, 92–100% of the harvested energy is spent.
+   - The battery saturates only at the rich level (HiGHS, B.3).
 3. **Edge users.** In 6 of the 36 Part B instances checked in A.7, one user cannot send a single packet even with a full battery: a cell-edge user with deep shadowing, under the calibrated battery of 1.4 µJ. This is energy outage, produced by H2, H4 and H5 together. It is not an error, but it inflates drops at the stations concerned (for example BS1 with its small buffers).
 4. **Regimes.** The nominal load ratios 0.4/1.0/1.5 do not hold in the runs. The calibration bound is optimistic, for three reasons:
    - it ignores packet granularity;
@@ -435,12 +472,13 @@ Eq. (40) prices drops and backlog only. When energy does not bind, a returned pl
    - edge users are in outage.
 
    All three stations are congested at the calibrated level. The rich level gives the intended middle regime.
-5. **Sensitivity.**
+5. **Horizon.** Drops and backlog per TTI grow with T at every station. At BS3, for example, they go from 0 to 4.5 drops and from 17 to 41 packets of backlog per TTI between T = 3 and T = 12 (CPLEX, B.1). The served share rises with T at BS1 and BS2 (37.1 → 48.5%, 61.6 → 71.6%) and falls at BS3 (55.4 → 47.6%), whose load exceeds the energy-limited capacity. The values at T = 12, and at T = 6 for BS3, include stopped solves. Notebook 21 has to compare policies at matched horizons.
+6. **Sensitivity** (HiGHS, T = 3).
    - The energy-scale axis (harvest scale, literal noise, printed-range channel) moves service from about 30% to 100%.
    - The battery size does not matter while the battery never fills.
    - The buffer size moves losses between drops and backlog.
    - The initial conditions matter at T = 3.
-6. **HiGHS** closes almost every T = 3 instance in seconds, but not all T = 6 instances in 60 s. Larger horizons need CPLEX (`b2_longer_horizons`).
+7. **Solvers.** Wherever both solvers prove optimality they agree exactly. CPLEX closes more instances than HiGHS and finds better incumbents. With one thread, zero gaps and 60 s, it still stops at the limit for the most loaded station at T = 6 and for most T = 12 instances. Handling stopped solves is the open part of H9.
 
 ## 14. Hypotheses for the supervisor's review
 
@@ -454,7 +492,7 @@ Eq. (40) prices drops and backlog only. When energy does not bind, a returned pl
 | H6 | ℓ = 584 bits (BS2 load = calibrated capacity) | a literature packet size; other reference station | load regimes |
 | H7 | F_j = ⌈4 λ_j⌉ | D = 2, 8 or fixed sizes | when drops appear |
 | H8 | Q₀ = 0 per window (b₀ = 0 follows the article) | warm start | short horizons |
-| H9 | one thread, gaps 0, 60/300 s | other limits and thread counts | runtime, proof of optimality |
+| H9 | one thread, gaps 0, 60/300 s | longer limits; more threads in deterministic mode; deterministic time limit (`dettimelimit`); stopped solves reported with bound and gap | proof of optimality (38 of 96 CPLEX solves stopped at the limit), runtime, repeatability of stopped solves |
 
 ## 15. References
 
@@ -464,6 +502,8 @@ Eq. (40) prices drops and backlog only. When energy does not bind, a returned pl
 - 3GPP TR 36.814 V9.2.0 (2017-03), *Further advancements for E-UTRA physical layer aspects*, Annex A.2.1.1, Table A.2.1.1-2. https://www.3gpp.org/ftp/Specs/archive/36_series/36.814/36814-920.zip
 - J. A. de Carvalho, J. V. Saraiva, F. R. M. Lima, T. F. Maciel and F. R. P. Cavalcanti, "Resource Allocation for OFDMA Systems and Energy Harvesting Communications in Multi-User Offline Scenarios", XXXV SBrT, 2017, pp. 323–327. https://biblioteca.sbrt.org.br/articlefile/868.pdf
 - C. K. Ho and R. Zhang, "Optimal energy allocation for wireless communications with energy harvesting constraints", *IEEE Trans. Signal Process.* 60(9), 2012, pp. 4808–4818. doi:10.1109/TSP.2012.2199984
+- IBM, *IBM ILOG CPLEX Optimization Studio 22.1, CPLEX parameters: deterministic time limit*. https://www.ibm.com/docs/en/SSSA5P_22.1.2/ilog.odms.cplex.help/CPLEX/Parameters/topics/DetTiLim.html
+- IBM, *IBM ILOG CPLEX Optimization Studio 22.1, CPLEX parameters: parallel mode switch*. https://www.ibm.com/docs/en/SSSA5P_22.1.1/ilog.odms.cplex.help/CPLEX/Parameters/topics/ParallelMode.html
 - J. C. Ikuno, M. Wrulich and M. Rupp, "System level simulation of LTE networks", IEEE VTC 2010-Spring. doi:10.1109/VETECS.2010.5494007
 - M.-L. Ku, W. Li, Y. Chen and K. J. R. Liu, "Advances in energy harvesting communications: Past, present, and future challenges", *IEEE Commun. Surveys Tuts.* 18(2), 2016, pp. 1384–1412. doi:10.1109/COMST.2015.2497324
 - M. Lave and J. Kleissl, "Solar variability of four sites across the state of Colorado", *Renewable Energy* 35(12), 2010, pp. 2867–2873. doi:10.1016/j.renene.2010.05.013

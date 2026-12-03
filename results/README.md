@@ -91,8 +91,10 @@ not stored twice.
 Exploratory runs of the supervisor's offline Eq. (40) with the parameters of
 `config/stage2/eq40_offline_v1.json` (draft, pending supervisor review); not
 publication results. One folder per execution, `exploratory/<run_id>/`
-(`<UTC time>-<solver>`; the run stored from the development sandbox is
-`sandbox-highs-quick`, HiGHS at the reduced quick level):
+(`<UTC time>-<solver>`). Two executions are stored: `20261203T214646Z-cplex`,
+CPLEX 22.2.0.0 at the full level in WSL2 (the main one), and
+`sandbox-highs-quick`, HiGHS at the reduced quick level in the development
+sandbox (the cross-check):
 
 | File | Content |
 |---|---|
