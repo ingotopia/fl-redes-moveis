@@ -3,7 +3,8 @@
 All notebooks are in `notebooks/`. Notebooks 01–16 are historical records:
 their code cells and outputs are unchanged and documentation was added in
 Markdown cells. Notebooks 17 and 18 are new in the Stage I completion; notebook 19
-opens Stage II, and notebooks 20 and 21 are structures only (not executed).
+opens Stage II. Notebook 20 runs the offline Eq. (40) experimental protocol (exploratory),
+and notebook 21 is a structure only (not executed).
 
 | No. | Notebook | Question | Starts Flower? | Main outputs |
 |---|---|---|---|---|
@@ -30,7 +31,7 @@ opens Stage II, and notebooks 20 and 21 are structures only (not executed).
 | 17 | `17_multi_step_forecasting.ipynb` | How do errors evolve from one to three TTIs ahead? | no | `results/multi_step_forecasting/` |
 | 18 | `18_buffer_simulation.ipynb` | How do losses and delays respond to load, buffer size, arrival variability and simple rules? Rolling-horizon interface check | no | `results/buffer_simulation/` |
 | 19 | `19_milp_mathematical_formulation.ipynb` | Does the MILP describe the simulated buffers exactly? Formulation, exact tail drop, lexicographic objective, validation without CPLEX | no | `results/milp_formulation/` |
-| 20 | `20_milp_buffer_management.ipynb` | *Structure only:* offline Eq. (40a)–(40p) with CPLEX (OFDMA, MCS, energy, battery, buffers); acceptance criteria B1–B7 | — | — |
+| 20 | `20_milp_buffer_management.ipynb` | Offline Eq. (40a)–(40p) with CPLEX: parameter protocol (`docs/stage2-experimental-parameters.md`), consistency tests (Part A), exploratory runs on the training partition (Part B); publication candidates locked (Part C); acceptance criteria B1–B7 and P1–P7 | `results/eq40_offline/exploratory/<run_id>/` | — |
 | 21 | `21_predictive_buffer_evaluation.ipynb` | *Structure only:* evaluation of forecast-driven decisions against rules and an oracle | — | — |
 
 Notes:

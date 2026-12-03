@@ -1,0 +1,859 @@
+{
+ "schema": "fl-redes-moveis/stage2-eq40-offline-parameters/1",
+ "version": "1.0.0",
+ "status": "draft - pending supervisor review",
+ "date": "2026-12-02",
+ "protocol_frozen": false,
+ "scope": "Parameters of the offline experiments with the supervisor's full Eq. (40a)-(40p) (notebook 20). Eq. (40) is not modified; no Markov chain, fairness, QoS or hybrid agent; notebook 21 is not run. Documented in docs/stage2-experimental-parameters.md.",
+ "classes": {
+  "literature": "value printed in a cited source (base article, 3GPP specification or peer-reviewed work)",
+  "derived": "computed from literature values by a documented equation, with no free choice",
+  "data": "taken from the project's Stage I data (arrival series, users, stations, seeds)",
+  "hypothesis": "experimental choice of this project; needs the supervisor's review",
+  "protocol": "solver or experiment-management setting; not a physical parameter"
+ },
+ "parameters": {
+  "subcarriers_N": {
+   "symbol": "N",
+   "unit": "resource blocks (RB pairs: 12 subcarriers x 14 OFDM symbols, 1 ms)",
+   "value": 15,
+   "class": "literature",
+   "references": [
+    "carvalho2017",
+    "ts36101",
+    "ts36211"
+   ],
+   "equations": [
+    "(40b)",
+    "(40j)"
+   ],
+   "generation": null,
+   "justification": "Printed N = 15. Each 'subcarrier' of the article is read as an LTE resource block, because every printed rate is the payload of one RB pair (see rates_r); 15 RBs is the transmission bandwidth configuration of a 3 MHz LTE channel (TS 36.101, Table 5.6-1).",
+   "sensitivity": {
+    "needed": false,
+    "reason": "fixed by the base article"
+   }
+  },
+  "users_J": {
+   "symbol": "J",
+   "unit": "users per base station",
+   "value": 3,
+   "class": "data",
+   "references": [
+    "stage1"
+   ],
+   "equations": [
+    "index set of Eq. (40)"
+   ],
+   "generation": "fl_downlink.config.USERS_PER_STATION",
+   "justification": "Stage I simulates three users per base station (BS1, BS2, BS3); each station is an independent single-cell instance of Eq. (40). The base article uses J = 10; the difference is kept to preserve the Stage I users and their arrival series.",
+   "sensitivity": {
+    "needed": false,
+    "reason": "fixed by the Stage I data"
+   }
+  },
+  "mcs_levels": {
+   "symbol": "M+",
+   "unit": "MCS levels with positive rate",
+   "value": 15,
+   "class": "literature",
+   "references": [
+    "carvalho2017",
+    "documentA"
+   ],
+   "equations": [
+    "(40b)",
+    "(40c)",
+    "(40l)"
+   ],
+   "generation": null,
+   "justification": "Set D of the article has 16 levels; the zero-rate level is 'no assignment' in Eq. (40) (Document A, Section 7).",
+   "sensitivity": {
+    "needed": false,
+    "reason": "fixed by the base article"
+   }
+  },
+  "tti_tau": {
+   "symbol": "tau",
+   "unit": "s",
+   "value": 0.001,
+   "class": "derived",
+   "references": [
+    "carvalho2017",
+    "ts36211",
+    "ts36213"
+   ],
+   "equations": [
+    "(3)",
+    "(20)",
+    "(40c)",
+    "(40l)"
+   ],
+   "generation": null,
+   "justification": "The article gives no numerical tau (only 'a factor to convert energy in/from power'). Every printed r_m equals floor(168 x CQI efficiency): the bits of one RB pair, 12 subcarriers x 14 OFDM symbols with normal cyclic prefix, which span one 1 ms subframe, the LTE TTI (TS 36.211, Section 4.1 and Table 6.2.3-1). tau = 1 ms is the only duration consistent with the printed rates.",
+   "sensitivity": {
+    "needed": false,
+    "reason": "with energies given as power x tau, Eq. (40) depends on tau only through tau r_m, which the rate reading fixes; see the 'tau invariance' check"
+   }
+  },
+  "rates_r": {
+   "symbol": "r_m",
+   "unit": "bits per RB per TTI as printed (rates_bps = 1000 r_m bit/s per RB with tau = 1 ms)",
+   "value": [
+    25,
+    39,
+    63,
+    101,
+    147,
+    197,
+    248,
+    321,
+    404,
+    458,
+    558,
+    655,
+    759,
+    859,
+    933
+   ],
+   "class": "literature",
+   "references": [
+    "carvalho2017",
+    "ts36213",
+    "ts36211"
+   ],
+   "equations": [
+    "(20)",
+    "(40c)"
+   ],
+   "generation": "fl_downlink.ofdma_parameters.article_mcs(rate_unit='kbit_per_s_per_resource_block')",
+   "justification": "Printed values, not altered. The article says 'r in bps', but r_m = floor(168 x efficiency) for all 15 CQI levels of TS 36.213 Table 7.2.3-1; among K = 100..200 resource elements only K = 168 reproduces every value, and only with truncation. Read literally as bit/s, one RB would carry 0.025-0.933 bit per 1 ms TTI. The reading 'bits per RB per TTI' is therefore adopted; overhead (control region, reference signals) is not deducted, as in the article.",
+   "alternatives": {
+    "as_printed_bit_per_s": "0.025-0.933 bit per RB per TTI (rejected)",
+    "kbit_per_s_with_other_tau": "breaks the 168-element structure (rejected)"
+   },
+   "sensitivity": {
+    "needed": false,
+    "reason": "the reading is unique (numerical test in rate_reading_evidence)"
+   }
+  },
+  "snr_thresholds_gamma": {
+   "symbol": "gamma_m",
+   "unit": "linear (dimensionless)",
+   "value": [
+    0.3,
+    0.4,
+    0.6,
+    0.9,
+    1.4,
+    2.1,
+    3.5,
+    5.1,
+    7.8,
+    12.3,
+    19.1,
+    28.8,
+    42.7,
+    79.4,
+    109.6
+   ],
+   "class": "literature",
+   "references": [
+    "carvalho2017",
+    "documentA",
+    "mehlfuhrer2009",
+    "ikuno2010"
+   ],
+   "equations": [
+    "(2)",
+    "(3)"
+   ],
+   "generation": null,
+   "justification": "Printed without a unit. As linear ratios they span -5.2 to 20.4 dB in steps of 1.2-2.7 dB, the SNR range over which the 15 LTE CQIs reach 10% BLER in link-level simulation (Mehlfuhrer et al., 2009, Fig. 5: curves about 2 dB apart between -10 and 20 dB). Read as dB, 109.6 dB would be meaningless. Document A requires linear values in Eq. (2).",
+   "sensitivity": {
+    "needed": false,
+    "reason": "the linear reading is the only plausible one"
+   }
+  },
+  "noise_sigma2": {
+   "symbol": "sigma^2",
+   "unit": "W (over one resource block, 180 kHz)",
+   "value": 5.692099788303088e-15,
+   "class": "derived",
+   "references": [
+    "carvalho2017",
+    "tr36814",
+    "ts36211"
+   ],
+   "equations": [
+    "(2)",
+    "(3)"
+   ],
+   "generation": "sigma^2 = 10^((-174 dBm/Hz + 10 log10(180 kHz) + 9 dB)/10) mW",
+   "bandwidth_hz": 180000.0,
+   "subcarrier_spacing_hz": 15000.0,
+   "noise_figure_db": 9.0,
+   "density_dbm_hz": -174.0,
+   "justification": "The printed sigma^2 = 4.74e-16 W equals, to three digits, the thermal noise of one 15 kHz subcarrier with the 9 dB UE noise figure of TR 36.814 (-174 dBm/Hz + 41.76 dB + 9 dB), and the article calls it 'the noise power ... in the bandwidth of a subcarrier'. Because r_m is the payload of a whole RB, the SNR gamma_m must hold over the RB's 180 kHz; at constant power spectral density this requires 12 times the printed value.",
+   "alternatives": {
+    "literal": 4.74e-16
+   },
+   "sensitivity": {
+    "needed": true,
+    "levels": [
+     "rb",
+     "literal"
+    ],
+    "reason": "only sigma^2 / P_h enters the optimisation (noise-harvest invariance); with the calibrated harvest the literal value is equivalent to a 12 times richer harvest"
+   }
+  },
+  "channel_model": {
+   "symbol": "alpha_{i,n,j}",
+   "unit": "linear power gain (dimensionless)",
+   "value": "tr36814_rayleigh",
+   "levels": [
+    "tr36814_rayleigh",
+    "printed_range_loguniform"
+   ],
+   "class": "hypothesis",
+   "references": [
+    "carvalho2017",
+    "tr36814",
+    "tse2005",
+    "wong1999"
+   ],
+   "equations": [
+    "(2)",
+    "(3)",
+    "(40l)"
+   ],
+   "components": {
+    "cell_radius_m": 467.0,
+    "min_distance_m": 70.0,
+    "placement": "uniform in area (annulus 70-467 m)",
+    "path_loss_intercept_db": 128.1,
+    "path_loss_slope_db": 37.6,
+    "path_loss_distance_unit": "km",
+    "shadowing_std_db": 8.0,
+    "bs_antenna_gain_dbi": 14.0,
+    "ue_antenna_gain_dbi": 0.0,
+    "fast_fading": "Rayleigh, |h|^2 ~ Exp(1), independent across RBs and users, constant within a TTI",
+    "fading_block_ttis": 1,
+    "penetration_loss_db": 0.0,
+    "redrawn": "geometry and shadowing per instance (window), as the article draws users per instance"
+   },
+   "component_classes": {
+    "cell_radius_m": "literature (carvalho2017)",
+    "min_distance_m": "literature (carvalho2017)",
+    "placement": "literature (carvalho2017: users distributed uniformly in the circular cell)",
+    "path_loss": "literature (tr36814, macro case 1)",
+    "shadowing_std_db": "literature (tr36814)",
+    "antenna_gains": "literature (tr36814, Table A.2.1.1-2)",
+    "fast_fading": "hypothesis (tse2005)",
+    "penetration_loss_db": "hypothesis (outdoor users)",
+    "redrawn": "literature (article practice)"
+   },
+   "generation": "fl_downlink.stage2_scenario.sample_gains",
+   "justification": "The article prints only the range alpha in [1e-10, 1e-8]. The TR 36.814 macro model with the article's cell (R = 467 m, d >= 70 m) and a 14 dBi base-station antenna places the median large-scale gain inside that range (76% of users before shadowing). Rayleigh fading per RB and TTI adds the frequency and time diversity that OFDMA allocation exploits (Wong et al., 1999). Independence across TTIs corresponds to high mobility; block fading over several TTIs is available for sensitivity.",
+   "sensitivity": {
+    "needed": true,
+    "levels": [
+     "tr36814_rayleigh",
+     "printed_range_loguniform"
+    ],
+    "also": "fading_block_ttis in {1, 10}",
+    "reason": "the article does not describe its channel model"
+   }
+  },
+  "harvest_profile": {
+   "symbol": "H_i",
+   "unit": "J per TTI (H_i = P_i tau, P_i harvested power in W)",
+   "value": "iid_uniform",
+   "levels": [
+    "iid_uniform",
+    "constant"
+   ],
+   "class": "hypothesis",
+   "references": [
+    "carvalho2017",
+    "documentA",
+    "ozel2011",
+    "ho2012",
+    "ulukus2015",
+    "ku2016",
+    "lave2010",
+    "lave2012"
+   ],
+   "equations": [
+    "(40k)",
+    "(40l)",
+    "(40m)"
+   ],
+   "generation": "iid_uniform: P_i ~ U[0, P_peak] independent across TTIs; constant: P_i = P_mean. No states, no transition matrix (fl_downlink.stage2_scenario.sample_harvest).",
+   "justification": "Document A takes H_i as an exogenous input of the offline instance; the base article's first-order Markov chain is not used (decision of 2 December 2026). iid_uniform keeps the article's within-state uniform draw over its whole support [0, h_max] with independent draws in place of the chain (equivalent to equiprobable states). constant follows the physics of the article's photovoltaic source: solar irradiance varies over seconds to hours (Lave and Kleissl, 2010; Lave et al., 2012), so it is constant over a window of at most 48 ms. Offline energy-harvesting studies treat the harvest profile as known input (Ozel et al., 2011; Ho and Zhang, 2012).",
+   "sensitivity": {
+    "needed": true,
+    "levels": [
+     "iid_uniform",
+     "constant"
+    ],
+    "reason": "same mean, different variability"
+   }
+  },
+  "harvest_power_scale": {
+   "symbol": "P_mean (P_peak = 2 P_mean)",
+   "unit": "W",
+   "value": "calibrated",
+   "levels": {
+    "calibrated": 1.0,
+    "scarce": 0.25,
+    "rich": 4.0,
+    "article_literal": {
+     "peak_w": 0.112
+    }
+   },
+   "class": "hypothesis",
+   "references": [
+    "carvalho2017",
+    "documentA"
+   ],
+   "equations": [
+    "(40k)",
+    "(40l)"
+   ],
+   "generation": "calibrated: mean harvested energy per TTI E* = P_mean tau at which the energy-limited radio capacity (best user per RB, LP bound, averaged over channel draws) equals half of the radio capacity N tau r_max; scarce and rich multiply P_mean by 0.25 and 4; article_literal uses the printed h_max = 112 mW as P_peak",
+   "justification": "With Eq. (2), the RB noise and the TR 36.814 channel, sending on all 15 RBs at the top MCS costs a few mW (median about 8 mW with three users), against up to 112 mW of harvest in the article: a literal reproduction leaves the battery constraint almost never active. The article's absolute energy scale cannot be recovered from its printed values (Fig. 1 spans 20-120 kbps, below the 168 kbps an unconstrained optimum would reach at T = 12). The harvest scale is therefore set relative to the transmission energy demand. Only P_h / sigma^2 matters, so this single axis also absorbs the noise hypothesis. The calibration uses only channel draws, never traffic or forecasts.",
+   "sensitivity": {
+    "needed": true,
+    "levels": [
+     "scarce",
+     "calibrated",
+     "rich",
+     "article_literal"
+    ],
+    "reason": "main open energy hypothesis"
+   }
+  },
+  "battery_capacity": {
+   "symbol": "B_max",
+   "unit": "J",
+   "value": "ratio_to_peak_harvest x P_peak(calibrated) x tau",
+   "ratio_to_peak_harvest": 1.8571428571428572,
+   "article_literal_power_w": 0.208,
+   "class": "hypothesis",
+   "references": [
+    "carvalho2017",
+    "tutuncuoglu2012"
+   ],
+   "equations": [
+    "(40k)",
+    "(40m)"
+   ],
+   "generation": "fl_downlink.stage2_scenario.battery_capacity_j",
+   "justification": "The article prints b_max = 208 mW and h_max = 112 mW, both in power units, and uses tau only to convert power into energy. 208 mW is not read as a capacity in joules. Under the hypothesis that both printed values convert with the same tau, the battery holds 208/112 = 1.857 TTIs of peak harvest; this dimensionless ratio is kept. The scarce/calibrated/rich levels share the calibrated battery (same hardware); article_literal uses 208 mW x 1 ms = 208 uJ.",
+   "sensitivity": {
+    "needed": true,
+    "levels": [
+     1.0,
+     4.0
+    ],
+    "reason": "the conversion is a hypothesis"
+   }
+  },
+  "initial_battery_b0": {
+   "symbol": "b_0",
+   "unit": "J",
+   "value": 0.0,
+   "levels": [
+    "empty",
+    "half"
+   ],
+   "class": "literature",
+   "references": [
+    "carvalho2017",
+    "documentA"
+   ],
+   "equations": [
+    "(40k)",
+    "(40l)"
+   ],
+   "generation": null,
+   "justification": "The article starts with the energy harvested in the first TTI only ('available power at TTI 1 resulting from the conversion ... of the harvested energy H1'), i.e. an empty battery before the first harvest; Document A notes that b_0 = 0 with omega = 0 recovers the article's causality.",
+   "sensitivity": {
+    "needed": true,
+    "levels": [
+     "empty",
+     "half"
+    ],
+    "reason": "short horizons depend on the start"
+   }
+  },
+  "packet_size": {
+   "symbol": "ell",
+   "unit": "bit",
+   "value": 584,
+   "class": "hypothesis",
+   "references": [
+    "documentA",
+    "stage1"
+   ],
+   "equations": [
+    "(40c)"
+   ],
+   "rule": {
+    "reference_station": "BS2",
+    "capacity_fraction": 0.5,
+    "rounding_bits": 8
+   },
+   "generation": "ell = 0.5 N tau r_max / lambda_BS2, rounded to whole bytes (fl_downlink.stage2_scenario.packet_size_bits)",
+   "justification": "Stage I defines packet counts, not sizes, and Document A leaves ell open. ell is set so that the median-load station BS2 offers, on average, exactly the energy-limited capacity of the calibrated harvest (half of N tau r_max). With one common ell the three stations span three regimes (load ratio about 0.4, 1.0 and 1.5). ell = 584 bits fits one RB at MCS 12-15 and needs all 15 RBs at MCS 2; at MCS 1 no packet fits (15 x 25 bits).",
+   "sensitivity": {
+    "needed": true,
+    "levels": [
+     0.5,
+     1.0,
+     2.0
+    ],
+    "reason": "the station dimension spans the load; explicit factors are available"
+   }
+  },
+  "buffer_capacity": {
+   "symbol": "F_j",
+   "unit": "packets",
+   "value": {
+    "delay_ttis": 4,
+    "rule": "F_j = ceil(D lambda_j)"
+   },
+   "class": "hypothesis",
+   "references": [
+    "documentA",
+    "little1961",
+    "stage1"
+   ],
+   "equations": [
+    "(40f)",
+    "(40g)",
+    "(40i)",
+    "(40n)",
+    "Omega"
+   ],
+   "generation": "fl_downlink.stage2_scenario.buffer_capacities",
+   "justification": "Document A fixes F_j as a parameter without a value. Each buffer holds D = 4 TTIs of the user's mean arrivals (training partition), so that by Little's law a full buffer corresponds to about D TTIs of waiting, and so that overloaded stations overflow within the experimental horizons (T <= 48 TTIs).",
+   "sensitivity": {
+    "needed": true,
+    "levels": [
+     2,
+     4,
+     8
+    ],
+    "reason": "no literature value"
+   }
+  },
+  "initial_queue": {
+   "symbol": "Q_{0,j}",
+   "unit": "packets",
+   "value": 0,
+   "levels": [
+    "empty",
+    "half"
+   ],
+   "class": "hypothesis",
+   "references": [
+    "documentA"
+   ],
+   "equations": [
+    "(40c)-(40i) for i = 1"
+   ],
+   "generation": null,
+   "justification": "Empty buffers at the start of each window, as in the TTI convention of Document A, Section 6.5.",
+   "sensitivity": {
+    "needed": true,
+    "levels": [
+     "empty",
+     "half"
+    ],
+    "reason": "short horizons depend on the start"
+   }
+  },
+  "arrivals": {
+   "symbol": "A_{i,j}",
+   "unit": "packets per TTI",
+   "value": "Stage I series (BS1-BS3, users 1-3, seeds 7, 42, 123, 202, 777)",
+   "class": "data",
+   "references": [
+    "stage1"
+   ],
+   "equations": [
+    "(40d)-(40i)"
+   ],
+   "generation": "fl_downlink.series.training_counts (regenerated by the frozen generator, checked against the recorded SHA-256 digests); exploration windows inside TTIs 201-3500",
+   "justification": "The arrival series of Stage I, with their user, station and seed identities. The training partition is identical in the stationary, gradual and abrupt scenarios (gamma = 0); validation windows are reserved for the post-freeze candidates and the test partition is never read.",
+   "sensitivity": {
+    "needed": false,
+    "reason": "data, not a choice"
+   }
+  },
+  "drop_weight_omega": {
+   "symbol": "Omega",
+   "unit": "dimensionless",
+   "value": "1 + T sum_j F_j",
+   "class": "derived",
+   "references": [
+    "documentA"
+   ],
+   "equations": [
+    "(38)",
+    "(40a)"
+   ],
+   "generation": "Eq40Instance.drop_weight",
+   "justification": "Exact lexicographic weight of Document A, Eq. (38); not a physical parameter.",
+   "sensitivity": {
+    "needed": false,
+    "reason": "exact by construction"
+   }
+  }
+ },
+ "calibration": {
+  "procedure": "fl_downlink.stage2_scenario.calibrate_energy_scale and station_loads (training partition only)",
+  "target_capacity_fraction": 0.5,
+  "channel_model": "tr36814_rayleigh",
+  "noise_variant": "rb",
+  "draws": 4000,
+  "seed": 20261203,
+  "curve_min_j": 1e-10,
+  "curve_max_j": 0.001,
+  "curve_points": 141,
+  "e_star_j": 3.808443825280799e-07,
+  "mean_harvest_power_w": 0.0003808443825280799,
+  "peak_harvest_power_w": 0.0007616887650561598,
+  "battery_capacity_j": 1.414564849390011e-06,
+  "radio_capacity_bits_per_tti": 13995.0,
+  "user_mean_arrivals": {
+   "BS1": {
+    "1": 1.2913939393939393,
+    "2": 1.5850303030303028,
+    "3": 1.940969696969697
+   },
+   "BS2": {
+    "1": 3.2338181818181817,
+    "2": 3.974787878787879,
+    "3": 4.777333333333333
+   },
+   "BS3": {
+    "1": 4.857575757575757,
+    "2": 6.056121212121212,
+    "3": 7.237151515151515
+   }
+  },
+  "station_mean_arrivals": {
+   "BS1": 4.81739393939394,
+   "BS2": 11.985939393939393,
+   "BS3": 18.150848484848485
+  },
+  "buffer_capacity_d4": {
+   "BS1": [
+    6,
+    7,
+    8
+   ],
+   "BS2": [
+    13,
+    16,
+    20
+   ],
+   "BS3": [
+    20,
+    25,
+    29
+   ]
+  },
+  "load_ratio": {
+   "BS1": 0.40205188433098404,
+   "BS2": 1.0003270605302759,
+   "BS3": 1.5148403737265475
+  },
+  "capacity_fraction_check": 0.5
+ },
+ "partitions": {
+  "exploration": {
+   "first_tti": 201,
+   "last_tti": 3500,
+   "use": "calibration (loads, packet size, buffers) and exploratory runs (Part B)"
+  },
+  "candidates": {
+   "first_tti": 3501,
+   "last_tti": 4250,
+   "use": "publication candidates after the protocol freeze (Part C)"
+  },
+  "test_first_tti": 4251,
+  "test_rule": "never read by this study; reserved for the final evaluation after the freeze"
+ },
+ "seeds": {
+  "stage1_dataset_seeds": [
+   7,
+   42,
+   123,
+   202,
+   777
+  ],
+  "root_entropy": 20261202,
+  "spawn_key": "(purpose, Stage I seed, station index, first TTI); purposes: channel = 1, harvest = 2, windows = 3",
+  "calibration_seed": 20261203
+ },
+ "solver_protocol": {
+  "class": "protocol",
+  "note": "experimental proposals, not requirements of the literature; limits and thread counts may be compared later",
+  "cplex": {
+   "runtime": "IBM ILOG CPLEX Optimization Studio 22.2.0 (academic, full edition), runtime 22.2.0.0",
+   "threads": 1,
+   "parallel": "deterministic",
+   "randomseed": 2026,
+   "mipgap": 0.0,
+   "absmipgap": 0.0,
+   "time_limit_s": {
+    "test": 60.0,
+    "offline": 300.0
+   },
+   "logs": [
+    "status",
+    "objective",
+    "best bound",
+    "relative gap",
+    "wall, CPU and deterministic time",
+    "nodes",
+    "peak memory of the solving process",
+    "CPLEX log file"
+   ]
+  },
+  "highs": {
+   "role": "independent cross-check (sandbox and continuous integration)",
+   "mip_rel_gap": 0.0,
+   "time_limit_s": {
+    "test": 60.0,
+    "offline": 300.0
+   }
+  }
+ },
+ "experiment_design": {
+  "max_horizon_ttis": 48,
+  "part_a": "mathematical and consistency tests; nothing from Part A is reported as a result",
+  "part_b": {
+   "partition": "exploration",
+   "window_count": 2,
+   "baseline": {
+    "harvest_profile": "iid_uniform",
+    "harvest_scale": "calibrated",
+    "channel_model": "tr36814_rayleigh",
+    "noise": "rb",
+    "battery_factor": 1.0,
+    "buffer_delay_ttis": 4,
+    "packet_factor": 1.0,
+    "initial_queue": "empty",
+    "initial_battery": "empty",
+    "fading_block_ttis": 1
+   },
+   "b1_incremental_horizons": {
+    "horizons": {
+     "cplex": [
+      3,
+      6,
+      12
+     ],
+     "highs": [
+      3,
+      6
+     ]
+    },
+    "stage1_seeds": [
+     42
+    ],
+    "windows": 2,
+    "harvest_profiles": [
+     "iid_uniform",
+     "constant"
+    ],
+    "time_limit": "test"
+   },
+   "b2_longer_horizons": {
+    "horizons": {
+     "cplex": [
+      24,
+      48
+     ],
+     "highs": []
+    },
+    "stage1_seeds": [
+     42
+    ],
+    "windows": 1,
+    "harvest_profiles": [
+     "iid_uniform"
+    ],
+    "time_limit": "offline"
+   },
+   "b3_one_factor_sensitivity": {
+    "horizon": {
+     "cplex": 6,
+     "highs": 3
+    },
+    "stage1_seeds": [
+     42
+    ],
+    "windows": 1,
+    "levels": {
+     "harvest_scale": [
+      "scarce",
+      "rich",
+      "article_literal"
+     ],
+     "channel_model": [
+      "printed_range_loguniform"
+     ],
+     "noise": [
+      "literal"
+     ],
+     "battery_factor": [
+      4.0
+     ],
+     "buffer_delay_ttis": [
+      2,
+      8
+     ],
+     "packet_factor": [
+      0.5,
+      2.0
+     ],
+     "initial_battery": [
+      "half"
+     ],
+     "initial_queue": [
+      "half"
+     ],
+     "fading_block_ttis": [
+      10
+     ]
+    },
+    "time_limit": "test"
+   },
+   "b4_stage1_seeds": {
+    "horizon": {
+     "cplex": 6,
+     "highs": 3
+    },
+    "stage1_seeds": [
+     7,
+     42,
+     123,
+     202,
+     777
+    ],
+    "windows": 1,
+    "time_limit": "test"
+   },
+   "b5_reproducibility": {
+    "repeats": 2,
+    "time_limit": "test"
+   }
+  },
+  "part_c": {
+   "status": "reserved until the protocol is frozen (protocol_frozen = true after the supervisor's review)",
+   "partition": "candidates",
+   "scenarios": [
+    "stationary",
+    "gradual",
+    "abrupt"
+   ],
+   "stage1_seeds": [
+    7,
+    42,
+    123,
+    202,
+    777
+   ],
+   "horizons": [
+    12,
+    24,
+    48
+   ],
+   "time_limit": "offline"
+  }
+ },
+ "references": {
+  "carvalho2017": {
+   "citation": "J. A. de Carvalho, J. V. Saraiva, F. R. M. Lima, T. F. Maciel and F. R. P. Cavalcanti, 'Resource Allocation for OFDMA Systems and Energy Harvesting Communications in Multi-User Offline Scenarios', XXXV SBrT, 2017, pp. 323-327.",
+   "url": "https://biblioteca.sbrt.org.br/articlefile/868.pdf"
+  },
+  "documentA": {
+   "citation": "Supervisor's formulation, 'OFDMA, coleta de energia e filas - Formulacao MILP' (Document A).",
+   "internal": "proposta_redes_moveis.pdf (Sections 2-9, Tables 2-3, Eq. (40))"
+  },
+  "stage1": {
+   "citation": "Stage I of this project: synthetic downlink traffic, three stations x three users, five seeds.",
+   "internal": "fl_downlink/config.py, fl_downlink/series.py, results/gamma_sensitivity/fit_cache"
+  },
+  "ts36211": {
+   "citation": "3GPP TS 36.211, E-UTRA Physical channels and modulation (ETSI TS 136 211 V15.7.0, 2019), Section 4.1 and Table 6.2.3-1.",
+   "url": "https://www.etsi.org/deliver/etsi_TS/136200_136299/136211/15.07.00_60/ts_136211v150700p.pdf"
+  },
+  "ts36213": {
+   "citation": "3GPP TS 36.213, E-UTRA Physical layer procedures (ETSI TS 136 213 V15.13.0, 2021), Section 7.2.3, Table 7.2.3-1.",
+   "url": "https://etsi.org/deliver/etsi_TS/136200_136299/136213/15.13.00_60/ts_136213v151300p.pdf"
+  },
+  "ts36101": {
+   "citation": "3GPP TS 36.101, E-UTRA UE radio transmission and reception, Section 5.6, Table 5.6-1.",
+   "url": "https://www.3gpp.org/ftp/Specs/archive/36_series/36.101/"
+  },
+  "tr36814": {
+   "citation": "3GPP TR 36.814 V9.2.0 (2017-03), Further advancements for E-UTRA physical layer aspects, Annex A.2.1.1, Table A.2.1.1-2 (macro: 128.1 + 37.6 log10 R, 8 dB shadowing, 14 dBi BS antenna, 9 dB UE noise figure, -174 dBm/Hz).",
+   "url": "https://www.3gpp.org/ftp/Specs/archive/36_series/36.814/36814-920.zip"
+  },
+  "mehlfuhrer2009": {
+   "citation": "C. Mehlfuhrer, M. Wrulich, J. C. Ikuno, D. Bosanska and M. Rupp, 'Simulating the Long Term Evolution physical layer', EUSIPCO 2009, pp. 1471-1478.",
+   "url": "https://new.eurasip.org/Proceedings/Eusipco/Eusipco2009/contents/papers/1569184698.pdf"
+  },
+  "ikuno2010": {
+   "citation": "J. C. Ikuno, M. Wrulich and M. Rupp, 'System level simulation of LTE networks', IEEE VTC 2010-Spring.",
+   "doi": "10.1109/VETECS.2010.5494007"
+  },
+  "wong1999": {
+   "citation": "C. Y. Wong, R. S. Cheng, K. B. Letaief and R. D. Murch, 'Multiuser OFDM with adaptive subcarrier, bit, and power allocation', IEEE JSAC 17(10), 1999, pp. 1747-1758.",
+   "doi": "10.1109/49.793310"
+  },
+  "tse2005": {
+   "citation": "D. Tse and P. Viswanath, Fundamentals of Wireless Communication, Cambridge University Press, 2005 (Sections 2.3-2.4, 6.6).",
+   "isbn": "978-0-521-84527-4"
+  },
+  "ozel2011": {
+   "citation": "O. Ozel, K. Tutuncuoglu, J. Yang, S. Ulukus and A. Yener, 'Transmission with energy harvesting nodes in fading wireless channels: Optimal policies', IEEE JSAC 29(8), 2011, pp. 1732-1743.",
+   "doi": "10.1109/JSAC.2011.110921"
+  },
+  "ho2012": {
+   "citation": "C. K. Ho and R. Zhang, 'Optimal energy allocation for wireless communications with energy harvesting constraints', IEEE TSP 60(9), 2012, pp. 4808-4818.",
+   "doi": "10.1109/TSP.2012.2199984"
+  },
+  "tutuncuoglu2012": {
+   "citation": "K. Tutuncuoglu and A. Yener, 'Optimum transmission policies for battery limited energy harvesting nodes', IEEE Trans. Wireless Commun. 11(3), 2012.",
+   "url": "https://arxiv.org/abs/1010.6280"
+  },
+  "ulukus2015": {
+   "citation": "S. Ulukus et al., 'Energy harvesting wireless communications: A review of recent advances', IEEE JSAC 33(3), 2015, pp. 360-381.",
+   "doi": "10.1109/JSAC.2015.2391531"
+  },
+  "ku2016": {
+   "citation": "M.-L. Ku, W. Li, Y. Chen and K. J. R. Liu, 'Advances in energy harvesting communications: Past, present, and future challenges', IEEE Commun. Surveys Tuts. 18(2), 2016, pp. 1384-1412.",
+   "doi": "10.1109/COMST.2015.2497324"
+  },
+  "lave2010": {
+   "citation": "M. Lave and J. Kleissl, 'Solar variability of four sites across the state of Colorado', Renewable Energy 35(12), 2010, pp. 2867-2873.",
+   "doi": "10.1016/j.renene.2010.05.013"
+  },
+  "lave2012": {
+   "citation": "M. Lave, J. Kleissl and E. Arias-Castro, 'High-frequency irradiance fluctuations and geographic smoothing', Solar Energy 86(8), 2012, pp. 2190-2199.",
+   "doi": "10.1016/j.solener.2011.06.031"
+  },
+  "little1961": {
+   "citation": "J. D. C. Little, 'A proof for the queuing formula: L = lambda W', Operations Research 9(3), 1961, pp. 383-387.",
+   "doi": "10.1287/opre.9.3.383"
+  }
+ }
+}

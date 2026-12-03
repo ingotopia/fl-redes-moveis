@@ -25,6 +25,14 @@ script `scripts/audit_stage2_compliance.py` that reproduces its numbers.
   Details: `docs/eq40-implementation-report.md`. CPLEX was then run in WSL2.
   The full edition is verified: runtime 22.2.0.0, identical to the library of
   the academic COS 22.2.0 installation (report §7.1).
+* **Update 2 (2 December 2026, notebook 20 protocol):** the scenario
+  parameters of D3 are proposed in a versioned configuration,
+  `config/stage2/eq40_offline_v1.json` (version 1.0.0, draft pending the
+  supervisor's review). Literature-grounded choices are kept apart from our
+  hypotheses (`docs/stage2-experimental-parameters.md`). Notebook 20 is
+  executable: consistency tests and exploratory runs on the training
+  partition, with the publication candidates locked until the protocol is
+  frozen. D3 moves from BLOCKED to **PROPOSED, PENDING REVIEW**.
 
 Status labels: **COMPLIANT** (*conforme*: implemented and validated by
 executed tests); **PARTIAL** (*parcial*: implemented incompletely);
@@ -83,14 +91,14 @@ notebooks are unchanged, and the provenance check reports 20/20.
 |---|---|---|---|---|
 | OFDMA (subcarrier exclusivity, inactive resources) | PENDING → **COMPLIANT (offline)** | **Update:** `ofdma_milp.build_eq40_model`, rows `40b` and `40j`; links with zero gain fixed at 0; tests in section 4.2 | at audit: (40b) and (40j) absent; the aggregate row stays in the auxiliary `milp.py` | done (P0-1) |
 | MCS selection | PENDING → **COMPLIANT (offline)** | **Update:** x[i,n,j,m] over M₊; rates and thresholds checked against Eq. (1); `test_mcs_choice_follows_the_energy_available` | the article's r_m and γ_m are recorded, but the unit of r is pending | D3 |
-| Channel gains | PENDING → **COMPLIANT as offline input**; generator BLOCKED | **Update:** α[i,n,j] is validated; a zero gain disables the link, never divided | the channel model is not published | D3 |
+| Channel gains | PENDING → **COMPLIANT as offline input**; generator BLOCKED | **Update:** α[i,n,j] is validated; a zero gain disables the link, never divided | the channel model is not published | D3. **Update 2:** TR 36.814 macro + Rayleigh proposed (`stage2_scenario.sample_gains`), pending review |
 | Power and energy cost | PENDING → **COMPLIANT** | **Update:** `Eq40Instance.required_power_w` (Eq. (2)) and `energy_j` (Eq. (3)); Document A's 2 W × 0.01 s = 0.02 J is tested | written in joules, energies were below solver tolerances; fixed with an energy unit (report §5.3) | done |
-| Energy harvesting | PENDING → **COMPLIANT (offline input)** | **Update:** H_i is an exogenous input of Eq. (40). The base article's Markov chain is out of scope: Document A (§3.4) places it outside the MILP, and the project does not implement it (decision of 2 December 2026). | how the H_i sequences are generated | D3 |
+| Energy harvesting | PENDING → **COMPLIANT (offline input)** | **Update:** H_i is an exogenous input of Eq. (40). The base article's Markov chain is out of scope: Document A (§3.4) places it outside the MILP, and the project does not implement it (decision of 2 December 2026). | how the H_i sequences are generated | D3. **Update 2:** i.i.d. uniform and constant profiles, no Markov chain (`stage2_scenario.sample_harvest`); harvest scale calibrated (hypothesis H5), pending review |
 | Battery | PENDING → **COMPLIANT (offline)** | **Update:** rows `40k.lower`, `40k.upper` and `40l`, bounds (40m); mutation and behaviour tests | ω may exceed the overflow (Document A §8.5), so battery trajectories are not unique | report §6; D5 |
 | Buffers | COMPLIANT (sub-model) → **COMPLIANT** | **Update:** rows `40d`–`40g` in Document A's indexing; replay in `BufferSimulator` | none | keep |
 | Tail drop | COMPLIANT (sub-model) → **COMPLIANT** | **Update:** rows `40h` and `40i`; mutation tests, including a voluntary drop | none | keep |
 | Objective | PARTIAL → **COMPLIANT (offline)** | **Update:** (40a) with Ω = 1 + T Σ_j F_j; the two-stage lexicographic solve gives the same (D, Φ) on 70/70 instances | with the default relative MIP gap, Φ may stop above its optimum | D5: relative gap 0 with absolute gap 0.999 |
-| Offline scenario | PENDING / BLOCKED → **IMPLEMENTED; CPLEX run pending** | **Update:** `solve_cplex`, `scripts/check_cplex_runtime.py`, `scripts/validate_eq40.py`; notebook 20 re-scoped | no experiment yet; scenario parameters open | run in WSL2 (report §7); D3 |
+| Offline scenario | PENDING / BLOCKED → **IMPLEMENTED; CPLEX run pending** | **Update:** `solve_cplex`, `scripts/check_cplex_runtime.py`, `scripts/validate_eq40.py`; notebook 20 re-scoped | no experiment yet; scenario parameters open | run in WSL2 (report §7); D3. **Update 2:** exploratory runs in notebook 20 (`results/eq40_offline/exploratory/`); candidates after the freeze |
 | Online H = 1 / H = 3 | PARTIAL / BLOCKED (unchanged) | `rolling_horizon.run_rolling_horizon`; `milp.MilpController` with the reduced model | **Update:** D2 resolved (window t + 1, …, t + H); D1 and the execution rule D2b open | notebook 21 after D1 and D2b |
 | Hybrid architecture | COMPLIANT as delimited → **COMPLIANT, checked against Document B** | **Update:** section 7 | none | keep; no agent (decision 7) |
 | Federated forecasting (decision 3.2) | COMPLIANT | notebook 17; `fl_downlink/forecasting.py`; tests | the INGARCH integer rule differs from the historical Poisson median; documented and quantified in section 6.2 | P2-1 |

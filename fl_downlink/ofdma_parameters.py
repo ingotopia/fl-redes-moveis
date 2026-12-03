@@ -102,7 +102,8 @@ ARTICLE_PARAMETERS = {
 
 PENDING = {
     # Physical and experimental parameters an Eq. (40) instance needs and that are not settled.
-    # To be discussed with the supervisor before the definitive experiments.
+    # To be discussed with the supervisor before the definitive experiments. Draft values with
+    # sources and sensitivity levels: config/stage2/eq40_offline_v1.json (fl_downlink.stage2_scenario).
     "tau_s": "TTI duration tau: not given (the article uses tau only as a conversion factor).",
     "rate_unit": "Units of the MCS table: r is printed 'in bps' but equals bits per resource block per 1 ms "
                  "(see rate_reading); the linear reading of gamma also needs confirmation.",

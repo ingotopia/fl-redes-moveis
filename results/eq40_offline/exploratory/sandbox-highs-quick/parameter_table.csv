@@ -1,0 +1,18 @@
+parameter,symbol,unit,value,class,equations,references,sensitivity
+subcarriers_N,N,"resource blocks (RB pairs: 12 subcarriers x 14 OFDM symbols, 1 ms)",15,literature,"(40b), (40j)","carvalho2017, ts36101, ts36211",no
+users_J,J,users per base station,3,data,index set of Eq. (40),stage1,no
+mcs_levels,M+,MCS levels with positive rate,15,literature,"(40b), (40c), (40l)","carvalho2017, documentA",no
+tti_tau,tau,s,0.001,derived,"(3), (20), (40c), (40l)","carvalho2017, ts36211, ts36213",no
+rates_r,r_m,bits per RB per TTI as printed (rates_bps = 1000 r_m bit/s per RB with tau = 1 ms),15 values: 25 ... 933,literature,"(20), (40c)","carvalho2017, ts36213, ts36211",no
+snr_thresholds_gamma,gamma_m,linear (dimensionless),15 values: 0.3 ... 109.6,literature,"(2), (3)","carvalho2017, documentA, mehlfuhrer2009, ikuno2010",no
+noise_sigma2,sigma^2,"W (over one resource block, 180 kHz)",5.692099788303088e-15,derived,"(2), (3)","carvalho2017, tr36814, ts36211",yes
+channel_model,"alpha_{i,n,j}",linear power gain (dimensionless),tr36814_rayleigh,hypothesis,"(2), (3), (40l)","carvalho2017, tr36814, tse2005, wong1999",yes
+harvest_profile,H_i,"J per TTI (H_i = P_i tau, P_i harvested power in W)",iid_uniform,hypothesis,"(40k), (40l), (40m)","carvalho2017, documentA, ozel2011, ho2012, ulukus2015, ku2016, lave2010, lave2012",yes
+harvest_power_scale,P_mean (P_peak = 2 P_mean),W,calibrated,hypothesis,"(40k), (40l)","carvalho2017, documentA",yes
+battery_capacity,B_max,J,ratio_to_peak_harvest x P_peak(calibrated) x tau,hypothesis,"(40k), (40m)","carvalho2017, tutuncuoglu2012",yes
+initial_battery_b0,b_0,J,0.0,literature,"(40k), (40l)","carvalho2017, documentA",yes
+packet_size,ell,bit,584,hypothesis,(40c),"documentA, stage1",yes
+buffer_capacity,F_j,packets,delay_ttis = 4; rule = F_j = ceil(D lambda_j),hypothesis,"(40f), (40g), (40i), (40n), Omega","documentA, little1961, stage1",yes
+initial_queue,"Q_{0,j}",packets,0,hypothesis,(40c)-(40i) for i = 1,documentA,yes
+arrivals,"A_{i,j}",packets per TTI,"Stage I series (BS1-BS3, users 1-3, seeds 7, 42, 123, 202, 777)",data,(40d)-(40i),stage1,no
+drop_weight_omega,Omega,dimensionless,1 + T sum_j F_j,derived,"(38), (40a)",documentA,no

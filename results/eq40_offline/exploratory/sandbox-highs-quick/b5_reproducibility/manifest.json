@@ -1,0 +1,45 @@
+{
+ "created_utc": "2026-12-03T01:46:56+00:00",
+ "part": "b5_reproducibility",
+ "n_runs": 4,
+ "config": {
+  "path": "config/stage2/eq40_offline_v1.json",
+  "version": "1.0.0",
+  "status": "draft - pending supervisor review",
+  "digest": "2b71e96a26b09ed798d677953f2d0220fe1076d8a50a1c51e8ace4f0bc0191ae",
+  "protocol_frozen": false
+ },
+ "solver_protocol": {
+  "solver": "highs",
+  "time_limit_s": 60.0,
+  "mip_rel_gap": 0.0,
+  "mip_abs_gap": 0.0,
+  "threads": 1,
+  "deterministic": true,
+  "seed": null,
+  "label": "highs-test",
+  "options": {
+   "time_limit_s": 60.0,
+   "mip_rel_gap": 0.0
+  }
+ },
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39",
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "pandas": "3.0.5"
+ },
+ "git": {
+  "commit": "79afa61d5cf7b6b82308f32991f021fa0c1e81ec",
+  "uncommitted_changes": true
+ },
+ "files": {
+  "runs.csv": "9b90acda0e2e1b7a5f9e53b7c7d13953a9aa0d54c8a4b8da0d3ee148ef10ff2f",
+  "trajectories/b5_reproducibility-14ab889b369e-highs-r2.json": "29332577e4685e307489171049fe817b8a13a9027a0209cb18ab68224c770fe3",
+  "trajectories/b5_reproducibility-14ab889b369e-highs.json": "56ca73afa449c15e14ad47ae67206b93474bb5f64a58c8c92af8a4afec95c81c",
+  "trajectories/b5_reproducibility-7f3364aacf31-highs-r2.json": "46c7a46e29c13f939e0a4634538cd317aa1bcb1f3d745f71dff67ba062fede46",
+  "trajectories/b5_reproducibility-7f3364aacf31-highs.json": "a82c437d4e7c73bc19df4806b956d68ed88a93f60adb19d4a259fb94c31b1ac1"
+ },
+ "notes": "Eq. (40) prices drops and backlog only; throughput, energy used and energy not stored are descriptive and may differ between optimal solutions. energy_not_stored_min_j and the battery columns come from the canonical replay (store all harvest that fits)."
+}

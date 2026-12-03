@@ -42,6 +42,7 @@ failed or incompatible attempts and are not results.
 | `multi_step_forecasting/` | notebook 17 | three-step forecasts (optimiser and evaluation tables), metrics by horizon, consistency checks (files below) |
 | `buffer_simulation/` | notebook 18 | simulation design, run and per-user summaries, checks, interface check (files below) |
 | `milp_formulation/` | notebook 19 | worked examples, exhaustive and simulator checks of the MILP formulation, HiGHS cross-check (files below) |
+| `eq40_offline/` | notebook 20 | offline Eq. (40) runs: `exploratory/<run_id>/` (Part A checks and Part B blocks, each with `runs.csv`, trajectories, logs and a manifest); `candidates/` reserved for Part C after the protocol freeze (files below) |
 
 ### `multi_step_forecasting/` (notebook 17)
 
@@ -84,3 +85,22 @@ not stored twice.
 | `highs_crosscheck.csv` | Two-stage lexicographic solves with HiGHS (SciPy) compared with enumeration |
 | `model_rows_example.csv` | The full constraint matrix of the one-user, two-step example |
 | `manifest.json` | Versions, protocol digests, hash of the forecast file used, SHA-256 of every file above |
+
+### `eq40_offline/` (notebook 20)
+
+Exploratory runs of the supervisor's offline Eq. (40) with the parameters of
+`config/stage2/eq40_offline_v1.json` (draft, pending supervisor review); not
+publication results. One folder per execution, `exploratory/<run_id>/`
+(`<UTC time>-<solver>`; the run stored from the development sandbox is
+`sandbox-highs-quick`, HiGHS at the reduced quick level):
+
+| File | Content |
+|---|---|
+| `parameter_table.csv`, `rate_reading.csv`, `dimensional_report.csv`, `traffic_and_buffers.csv`, `presolve_checks.csv`, `consistency_checks.json` | Part A: parameters, the r_m = floor(168 x efficiency) test, unit checks, loads and buffers, transmission checks, acceptance evidence |
+| `<block>/runs.csv` | one row per solve (73 fields: instance digest and factors, solver data, drops, backlog, throughput, energy, battery, binding resources, verification) |
+| `<block>/trajectories/<run_id>.json` | per-TTI queues, drops, service, battery (solver and canonical replay), harvest, allocations, instance metadata and the solve record |
+| `<block>/logs/` | CPLEX logs (CPLEX runs only) |
+| `<block>/manifest.json`, `manifest.json` | configuration digest, solver protocol, environment, git state, file digests; acceptance checks |
+| `runs_all.csv`, `summary.csv`, `sensitivity_vs_baseline.csv`, `acceptance.csv` | Part B summaries and the acceptance criteria |
+| `figures/` | channel gains, energy scale, incremental horizons, trajectory example, solve times (PDF, PNG and CSV) |
+

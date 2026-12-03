@@ -20,6 +20,10 @@ This package sits beside the frozen historical Flower application in
   checks (``ofdma_milp``), the base-article parameter registry
   (``ofdma_parameters``) and the check of which CPLEX edition Python really
   uses (``cplex_runtime``);
+* the experimental parameters, scenario builder, consistency checks and
+  dimensional report of the offline Eq. (40) study (``stage2_scenario``,
+  reading ``config/stage2/eq40_offline_v1.json``) and its solver protocol,
+  metrics and run records (``stage2_experiments``);
 * a shared scientific plotting style (``plotting``).
 
 ``pytorchexample/`` and ``pyproject.toml`` are deliberately left byte-identical:

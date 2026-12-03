@@ -224,6 +224,12 @@ discussed with the supervisor before the definitive experiments:
 * the initial conditions b₀ and Q₀;
 * the source of the arrivals A.
 
+**Update (notebook 20).** Draft values for every item above are now proposed,
+with sources, units and sensitivity levels, in `config/stage2/eq40_offline_v1.json`
+(version 1.0.0, pending supervisor review) and justified in
+`docs/stage2-experimental-parameters.md`. They are used only by the
+exploratory runs of notebook 20 until the protocol is frozen.
+
 Removed from the list (decision of 2 December 2026): the transition matrix and the
 initial distribution of the article's Markov chain, and the reproduction of
 its seven states, because the chain is not part of Eq. (40). The maximum
