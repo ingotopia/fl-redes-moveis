@@ -1,0 +1,53 @@
+{
+ "created_utc": "2026-12-03T23:01:01+00:00",
+ "part": "b5_reproducibility",
+ "n_runs": 4,
+ "config": {
+  "path": "config/stage2/eq40_offline_v1.json",
+  "version": "1.0.0",
+  "status": "draft - pending supervisor review",
+  "digest": "2b71e96a26b09ed798d677953f2d0220fe1076d8a50a1c51e8ace4f0bc0191ae",
+  "protocol_frozen": false
+ },
+ "solver_protocol": {
+  "solver": "cplex",
+  "time_limit_s": 60.0,
+  "mip_rel_gap": 0.0,
+  "mip_abs_gap": 0.0,
+  "threads": 1,
+  "deterministic": true,
+  "seed": 2026,
+  "label": "cplex-test",
+  "options": {
+   "time_limit_s": 60.0,
+   "mip_rel_gap": 0.0,
+   "mip_abs_gap": 0.0,
+   "threads": 1,
+   "deterministic": true,
+   "seed": 2026
+  }
+ },
+ "environment": {
+  "python": "3.11.18",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "pandas": "3.1.1"
+ },
+ "git": {
+  "commit": "ebc99221a4add066edbc90dde3ed1c240decf5ba",
+  "uncommitted_changes": true
+ },
+ "files": {
+  "logs/b5_reproducibility-14ab889b369e-cplex-r2.log": "c1ea63f6f62a1ceb8e9cf865953d6464a7c32f3cc51db6dfd240ca38183a6257",
+  "logs/b5_reproducibility-14ab889b369e-cplex.log": "ec0372559794f4b43913e25e14a4d65c27c3eb5adbc1fbf8d8a2b8bf0ab72a46",
+  "logs/b5_reproducibility-7f3364aacf31-cplex-r2.log": "67e7bd9ff8b63dcd2193652e5ee35ffaa9dbf2f991723a974fc29ef675b6cce1",
+  "logs/b5_reproducibility-7f3364aacf31-cplex.log": "7ff58bd4d50ce030774a18b8de96ebad4e99642337253c633550b8b16b01823f",
+  "runs.csv": "0494123ce60d9e09beb024e8e0b895471ba82de28824a636c481c5f0c1df9e4b",
+  "trajectories/b5_reproducibility-14ab889b369e-cplex-r2.json": "052025504738b1717cbc656696c87ad470be501afa71b3587862978fcd6b2216",
+  "trajectories/b5_reproducibility-14ab889b369e-cplex.json": "dad81444c1c93859cbce542175312086ff7d2a24530d591742f3a82f61014c58",
+  "trajectories/b5_reproducibility-7f3364aacf31-cplex-r2.json": "5ade79a1b4a929eb1c34185a2e24d61391f91dc818d4d03eb76c0eded67993b0",
+  "trajectories/b5_reproducibility-7f3364aacf31-cplex.json": "808990a6ad63281616a9c140124340a3493e4db57f58cb0ac5e3ddf53833e409"
+ },
+ "notes": "Eq. (40) prices drops and backlog only; throughput, energy used and energy not stored are descriptive and may differ between optimal solutions. energy_not_stored_min_j and the battery columns come from the canonical replay (store all harvest that fits)."
+}

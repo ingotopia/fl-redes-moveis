@@ -1,0 +1,16 @@
+check,expression,value,unit,expected,passed,note
+rate reading (168 resource elements),r_m = floor(168 * efficiency_m),[168],resource elements,[168],True,TS 36.213 Table 7.2.3-1 and TS 36.211 Table 6.2.3-1 (12 x 7 x 2)
+bits per assignment,tau [s] * r_m [bit/s],"[25.0, 39.0, 63.0, 101.0, 147.0, 197.0, 248.0, 321.0, 404.0, 458.0, 558.0, 655.0, 759.0, 859.0, 933.0]",bit,printed r_m,True,
+SNR thresholds are linear,10 log10(gamma_m),"[-5.23, -3.98, -2.22, -0.46, 1.46, 3.22, 5.44, 7.08, 8.92, 10.9, 12.81, 14.59, 16.3, 19.0, 20.4]",dB,about -6 to 21 dB (LTE CQI range),True,
+noise of one subcarrier,-174 dBm/Hz + 10 log10(15 kHz) + 9 dB,4.743416490252571e-16,W,4.74e-16,True,the article's sigma^2 is the noise of one 15 kHz subcarrier
+noise per resource block,12 * sigma^2(15 kHz),5.692099788303088e-15,W,5.692099788303085e-15,True,"rates are per resource block (180 kHz), so the noise must be too"
+energy per assignment,e = tau [s] * sigma^2 [W] * gamma / alpha,"[1.6585456864609656e-10, 0.016480444458039253]",J,tau * required power (Eqs. (2)-(3)),True,
+harvest energy per TTI,H_i = P_i [W] * tau [s],"[2.391272343705661e-07, 5.530635952777384e-07]",J,<= peak power x tau = 7.617e-07 J,True,
+battery ratio,B_max / (P_peak * tau),1.8571428571428574,-,1.8571428571428572,True,hypothesis: the article's 208 mW and 112 mW convert to energy with the same tau
+tau invariance,rescale tau by 2.5 with energies = power x tau,2.5,-,"identical e/H, B/H and bits per assignment",True,Eq. (40) depends on tau only through tau * r_m once energies are powers times tau
+noise-harvest invariance,"multiply sigma^2, H and B_max by 7",7.0,-,identical e/B_max,True,only P_h / sigma^2 matters: the noise hypothesis and the harvest scale share one axis
+packet fits the radio,ell <= tau r_max and ell <= N tau r_max,584.0,bit,<= 933 (one RB at MCS 15),True,
+reference load equals the energy-limited capacity,ell * lambda_ref / (f N tau r_max),1.0003270605302759,-,1.0,True,
+gain range,median large-scale gain of the sample instance,1.4897368953198664e-09,-,"[1e-10, 1e-8] (article)",True,TR 36.814 geometry with 14 dBi; per-instance draws vary
+energy unit of the matrix,B_max / u,141.45648493900111,-,"[100, 1000)",True,
+drop weight,Omega = 1 + T sum_j F_j,148,-,> T sum F = 147,True,

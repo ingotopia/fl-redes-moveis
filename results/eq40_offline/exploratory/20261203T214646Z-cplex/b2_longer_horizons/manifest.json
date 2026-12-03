@@ -1,0 +1,135 @@
+{
+ "created_utc": "2026-12-03T22:34:38+00:00",
+ "part": "b2_longer_horizons",
+ "n_runs": 6,
+ "config": {
+  "path": "config/stage2/eq40_offline_v1.json",
+  "version": "1.0.0",
+  "status": "draft - pending supervisor review",
+  "digest": "2b71e96a26b09ed798d677953f2d0220fe1076d8a50a1c51e8ace4f0bc0191ae",
+  "protocol_frozen": false
+ },
+ "solver_protocol": {
+  "solver": "cplex",
+  "time_limit_s": 300.0,
+  "mip_rel_gap": 0.0,
+  "mip_abs_gap": 0.0,
+  "threads": 1,
+  "deterministic": true,
+  "seed": 2026,
+  "label": "cplex-offline",
+  "options": {
+   "time_limit_s": 300.0,
+   "mip_rel_gap": 0.0,
+   "mip_abs_gap": 0.0,
+   "threads": 1,
+   "deterministic": true,
+   "seed": 2026
+  }
+ },
+ "environment": {
+  "python": "3.11.18",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "pandas": "3.1.1"
+ },
+ "git": {
+  "commit": "ebc99221a4add066edbc90dde3ed1c240decf5ba",
+  "uncommitted_changes": true
+ },
+ "files": {
+  "logs/b2_longer_horizons-1aec48f3a563-cplex.log": "f22be8993b06d59898ce3e8f3215d6d775ec99b6debdcd0fe091a729ca1f87df",
+  "logs/b2_longer_horizons-367020d0187b-cplex.log": "e67364fc64b5b9ef4c320e4628da91286708a780080fdbaffd8fae3ff1cbeecc",
+  "logs/b2_longer_horizons-3928907fc66c-cplex.log": "21ea59e36991fd07d69e15f0251b0254963ddcd613108cc93b2a3b1ff33ed95d",
+  "logs/b2_longer_horizons-3986d6714536-cplex.log": "b716ecad6909a4d42f1e9b6734d3a2fb5bfc35c6e72920c7e1945162b83acbf3",
+  "logs/b2_longer_horizons-cdf1e3b01c7c-cplex.log": "1cc3376f72295a237880d9318b575b7cc11e6f8904d8c9a4add8a771e8c19b0a",
+  "logs/b2_longer_horizons-e1cc03c509bd-cplex.log": "69df13eb6dc1eaf0270c3e186698c1297b42f78cab8941317b80dd4b8c995b7f",
+  "runs.csv": "9dedf7a1d364d53231dfa3fb21fbb1d25166251fcc74513c8bc8d251cbeccf2f",
+  "trajectories/b2_longer_horizons-1aec48f3a563-cplex.json": "9b8fb310695768721282f2995dc9fbd77b1a9e4ea85eeca2605eb7a3baf7800f",
+  "trajectories/b2_longer_horizons-367020d0187b-cplex.json": "a69fc768d23ce650e2bc81cac1fd8557121e8a66c8a20aca0b9fa3f32e10947f",
+  "trajectories/b2_longer_horizons-3928907fc66c-cplex.json": "6f1f3c9434a3693fa90d67efcd0eccc94f7d047bd0bf2ebccd4666d0a2329329",
+  "trajectories/b2_longer_horizons-3986d6714536-cplex.json": "0319806e8949e4f94bdf9bcb652f858110346eb9f5bb2709c4961ed10dcc4adb",
+  "trajectories/b2_longer_horizons-cdf1e3b01c7c-cplex.json": "6d759f0c584027cf78c6c5471cd0c7c3adc14716bcb21b2565c86ec750a89f52",
+  "trajectories/b2_longer_horizons-e1cc03c509bd-cplex.json": "b5966e8cb8fb802e4661a227e9495feac917eee9cd53cc3b9bf15d00dd9373e9"
+ },
+ "notes": "Eq. (40) prices drops and backlog only; throughput, energy used and energy not stored are descriptive and may differ between optimal solutions. energy_not_stored_min_j and the battery columns come from the canonical replay (store all harvest that fits).",
+ "run_level": "full",
+ "cplex_runtime": {
+  "checked_at": "2026-12-03T18:46:46-0300",
+  "environment": {
+   "python": "3.11.18",
+   "executable": "/home/ingo/fl-redes-moveis-etapa2/.venv/bin/python",
+   "prefix": "/home/ingo/fl-redes-moveis-etapa2/.venv",
+   "base_prefix": "/home/ingo/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu",
+   "in_virtualenv": true,
+   "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+   "machine": "x86_64",
+   "cpu_count": 12,
+   "memory_total_mb": 7778.7578125
+  },
+  "cos_installations": [
+   "/home/ingo/opt/ibm/ILOG/CPLEX_Studio2220"
+  ],
+  "cplex_module": {
+   "module_file": "/home/ingo/fl-redes-moveis-etapa2/.venv/lib/python3.11/site-packages/cplex/__init__.py",
+   "package_dir": "/home/ingo/fl-redes-moveis-etapa2/.venv/lib/python3.11/site-packages/cplex",
+   "module_version": "22.2.0.0",
+   "distribution_version": "22.2.0.1",
+   "docplex_version": "2.32.264",
+   "runtime_version": "22.2.0.0"
+  },
+  "probe": {
+   "n_variables": 1500,
+   "n_constraints": 1499,
+   "expected_objective": 750,
+   "status": 101,
+   "status_string": "integer optimal solution",
+   "objective": 750.0,
+   "solved": true,
+   "objective_ok": true,
+   "runtime_version": "22.2.0.0",
+   "wall_time_s": 0.12596660599956522
+  },
+  "licence_environment": {
+   "cplex_variables": {},
+   "path_entries": [
+    "/mnt/c/Program Files/IBM/ILOG/CPLEX_Studio_Community222/opl/bin/x64_win64",
+    "/mnt/c/Program Files/IBM/ILOG/CPLEX_Studio_Community222/opl/oplide/",
+    "/mnt/c/Program Files/IBM/ILOG/CPLEX_Studio_Community222/cplex/bin/x64_win64",
+    "/mnt/c/Program Files/IBM/ILOG/CPLEX_Studio_Community222/cpoptimizer/bin/x64_win64"
+   ],
+   "ld_library_path_entries": [],
+   "which": {
+    "cplex": null,
+    "cpxchecklic": "/home/ingo/fl-redes-moveis-etapa2/.venv/bin/cpxchecklic",
+    "oplrun": null
+   }
+  },
+  "licence_note": "The CPLEX API does not expose the licence holder: academic and commercial licences run the same full-edition binary. A 'full_edition' verdict together with a library match to the academic COS installation is the evidence that the academic runtime is in use.",
+  "package_libraries": [
+   {
+    "name": "libcplex2220.so",
+    "path": "/home/ingo/fl-redes-moveis-etapa2/.venv/lib/python3.11/site-packages/cplex/_internal/libcplex2220.so",
+    "size": 27765784,
+    "sha256": "eb0ed4720d42dd9dbfcbea289311927377adda4875cea3673708b0ba7e5e74da"
+   },
+   {
+    "name": "py311_cplex2220.so",
+    "path": "/home/ingo/fl-redes-moveis-etapa2/.venv/lib/python3.11/site-packages/cplex/_internal/py311_cplex2220.so",
+    "size": 958448,
+    "sha256": "9b4c1aa4e1f2065b9fe2ba1bde8ee2f6a3328ba09826500dfa612b60bcab548a"
+   }
+  ],
+  "library_matches": [
+   {
+    "name": "libcplex2220.so",
+    "package_path": "/home/ingo/fl-redes-moveis-etapa2/.venv/lib/python3.11/site-packages/cplex/_internal/libcplex2220.so",
+    "cos_path": "/home/ingo/opt/ibm/ILOG/CPLEX_Studio2220/cplex/bin/x86-64_linux/libcplex2220.so",
+    "sha256": "eb0ed4720d42dd9dbfcbea289311927377adda4875cea3673708b0ba7e5e74da"
+   }
+  ],
+  "verdict": "full_edition",
+  "advice": "Full CPLEX runtime: a model above the Community Edition limits was solved to optimality."
+ }
+}
