@@ -1,0 +1,58 @@
+{
+ "created_utc": "2026-12-07T11:44:11+00:00",
+ "online_config": {
+  "path": "eq40_online_v1.json",
+  "version": "1.0.2",
+  "status": "draft - Phase A (notebook 20b); no packet size, buffer size or energy level is adopted before the analysis of the CPLEX pilot",
+  "digest": "5f8107e1af9a4b13d8915bc20dfeeee0a875e67bbc7ff43198a0f6361db209b5"
+ },
+ "base_config": {
+  "version": "1.0.0",
+  "digest": "2b71e96a26b09ed798d677953f2d0220fe1076d8a50a1c51e8ace4f0bc0191ae"
+ },
+ "protocol_frozen": false,
+ "solver": {
+  "solver": "cplex",
+  "det_time_limit_ticks": 14000.0,
+  "time_limit_s": null,
+  "threads": 1,
+  "deterministic": true,
+  "seed": 2026,
+  "mip_rel_gap": 0.0,
+  "mip_abs_gap": 0.999,
+  "stages": [
+   "s2"
+  ],
+  "smoke_test": false
+ },
+ "environment": {
+  "python": "3.11.18",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "pandas": "3.1.1",
+  "cplex": "22.2.0.0"
+ },
+ "git": {
+  "commit": "6f4023ceffcc69880df49b4cffd4d3a9b0907ff8",
+  "uncommitted_changes": true
+ },
+ "code_sha256": {
+  "eq40_online.py": "f553032e71f0054507f3fa495e012ac3cf06494836d29f9c32e83ea40c794ac7",
+  "eq40_online_experiments.py": "41f4467d30ea6a0021375191e0978aab769ee2087dca2faf3a26f174ed610045",
+  "ofdma_milp.py": "711d65f7f1c25ea9ca114c3cb790c45356f7b786172838baf4c0548695cc3681",
+  "stage2_scenario.py": "dbcfc099784d9c2aca53d5fb779fadeaeeff8718f96ac743a06f2bf7e4d5491e"
+ },
+ "n_rows": 60,
+ "n_decisions": 6000,
+ "n_regret": 0,
+ "files": {
+  "decisions.csv": "035cf9523c731584b3859ab5e5524dd2b28196c02e17717eb64ff3c49df2a11f",
+  "runs.csv": "85503b869b2aa2edec1b6ea4dd27f6e5d1b3114759f1786a63cc3061f8776aa5",
+  "trajectories.npz": "5f1f67253b17cf55cfab30b5b72a4f045330864ba1282de6fbf3a9dda634e80b"
+ },
+ "notes": "Eq. (40) prices drops and backlog only; energy use and the choice among equally good allocations are not optimised and may differ between solvers.",
+ "stage": "s2_value_of_information",
+ "cases_done": 12,
+ "cases_total": 12
+}

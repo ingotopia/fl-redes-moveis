@@ -1,0 +1,64 @@
+{
+ "created_utc": "2026-12-07T04:24:46+00:00",
+ "online_config": {
+  "path": "eq40_online_v1.json",
+  "version": "1.0.1",
+  "status": "draft - Phase A (notebook 20b); no packet size, buffer size or energy level is adopted before the analysis of the CPLEX pilot",
+  "digest": "89f0035e4e3764dda938f86d30d7f5acc293607167ed1842d2396319927f9261"
+ },
+ "base_config": {
+  "version": "1.0.0",
+  "digest": "2b71e96a26b09ed798d677953f2d0220fe1076d8a50a1c51e8ace4f0bc0191ae"
+ },
+ "protocol_frozen": false,
+ "solver": {
+  "solver": "cplex",
+  "det_time_limit_ticks": 14000.0,
+  "time_limit_s": null,
+  "threads": 1,
+  "deterministic": true,
+  "seed": 2026,
+  "mip_rel_gap": 0.0,
+  "mip_abs_gap": 0.999,
+  "stages": [
+   "s0",
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "smoke_test": true
+ },
+ "environment": {
+  "python": "3.11.18",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "pandas": "3.1.1",
+  "cplex": "22.2.0.0"
+ },
+ "git": {
+  "commit": "64c6c91c97e3cdd864fa1723478127ba5e3db984",
+  "uncommitted_changes": true
+ },
+ "code_sha256": {
+  "eq40_online.py": "aece2f325df3f14e79c020cb21ff8770312633931ccab0874c391e80dfdc946a",
+  "eq40_online_experiments.py": "aa12db2c05a06db64b58521b5cff579c9d8ec62fa76307b77c62ac78953635dd",
+  "ofdma_milp.py": "7b0fda936bf3c5a881d25e9b26ba76e7e826db1984e80159dfdf65f06a3b548f",
+  "stage2_scenario.py": "dbcfc099784d9c2aca53d5fb779fadeaeeff8718f96ac743a06f2bf7e4d5491e"
+ },
+ "n_rows": 2,
+ "n_decisions": 8,
+ "n_regret": 8,
+ "files": {
+  "decisions.csv": "e7e66ff350a6a53593700336288a89b24e7e61ea354f5e11ab38bc828b12359d",
+  "regret.csv": "c8bd2ae53ba41dff2affa305125d2d24f2fac4a3be3a26409a62d8c83ef010a4",
+  "runs.csv": "6896b2ef5d68f796a42bb160970f1ef4a6e983bcb92e52a3426225e80088077b",
+  "trajectories.npz": "926c3d3cdd103d64096686bfaa30b7e59ff8e1ffac0644e0a5ada763d38f8559"
+ },
+ "notes": "Eq. (40) prices drops and backlog only; energy use and the choice among equally good allocations are not optimised and may differ between solvers.",
+ "stage": "s4_regret",
+ "cases_done": 1,
+ "cases_total": 1
+}
