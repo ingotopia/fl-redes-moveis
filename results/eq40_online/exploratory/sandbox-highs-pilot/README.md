@@ -17,10 +17,13 @@ first code cell.
   stage 3, whose BS3 solves stopped at that limit with poor incumbents
   (`offline.csv`, column `status`).
 * **Configuration:** `config_used_by_pilot.json` is the exact file used
-  (digest `bccd395f0f19…`, as recorded in every `manifest.json`). It differs
-  from the delivered `config/stage2/eq40_online_v1.json` (digest
-  `0af38e01249a…`) only in the CPLEX absolute gap (0.0 then, 0.999 now) and its
-  note, which HiGHS does not read.
+  (version 1.0.0, digest `bccd395f0f19…`, as recorded in every
+  `manifest.json`). The current `config/stage2/eq40_online_v1.json`
+  (version 1.0.1) differs from it in three ways, none of which the pilot's
+  HiGHS runs read: the CPLEX absolute gap (0.0 then, 0.999 now) and its note;
+  the solver limits of stage 3 (`det_time_limit_ticks`,
+  `highs_time_limit_s`; the pilot's stage 3 passed 120 s to HiGHS directly);
+  and the version and change note.
 * **Stage 3:** written by a separate job, because the two pilot jobs ran on
   the sandbox's two cores in parallel; `solver_time_limit_s` records its limit.
 * **Integrity:** `verification.csv` re-checks every stored run against

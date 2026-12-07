@@ -1,8 +1,9 @@
 {
   "schema": "fl-redes-moveis/stage2-eq40-online/1",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "status": "draft - Phase A (notebook 20b); no packet size, buffer size or energy level is adopted before the analysis of the CPLEX pilot",
   "date": "2026-12-07",
+  "changes": ["1.0.1 (7 December 2026): stage 3 gets its own solver limits; nothing else changed"],
   "protocol_frozen": false,
   "scope": "Online (rolling-horizon) control with Eq. (40a)-(40p) unchanged: energy sufficiency, traffic and buffer stress, and the value of knowing future arrivals (no forecaster yet). Supervisor's revision of 6 December 2026.",
   "base_config": {
@@ -62,7 +63,7 @@
     "s0_timing": {"stations": ["BS3"], "packet_bits": [1109.0], "buffer_delay_ttis": [4.0], "steps": 20, "policies": ["A0-H3", "B-H3", "A0-H1", "B-H1", "LQF"], "purpose": "measure solve times before any larger run; decision rule in notebook 20b"},
     "s1_energy": {"factors": [1.0, 10.0, 100.0, 1000.0], "steps": 100, "solver_free": true, "lqf_outcomes": true, "purpose": "per-TTI certificate and the effect of the energy level on a fixed causal policy"},
     "s2_value_of_information": {"stations": ["BS1", "BS2", "BS3"], "packet_bits": [776.0, 1109.0], "buffer_delay_ttis": [2.0, 4.0], "steps": 100, "policies": ["A0-H3", "A0-H1", "B-H3", "B-H1", "LQF"]},
-    "s3_offline_reference": {"window_ttis": 24, "purpose": "offline optimum C over the first TTIs of each stage-2 case (same initial state)"},
+    "s3_offline_reference": {"window_ttis": 24, "det_time_limit_ticks": 420000.0, "highs_time_limit_s": 120.0, "purpose": "offline optimum C over the first TTIs of each stage-2 case (same initial state); one long window per case, so a longer limit than the online windows (420,000 ticks, about 300 s on the WSL2 machine, as the offline level of notebook 20)"},
     "s4_regret": {"policies": ["A0-H3", "LQF"], "horizon": 3, "packet_bits": [1109.0], "buffer_delay_ttis": [4.0], "purpose": "first-decision regret under perfect information (anticipation opportunities)"},
     "s5_sensitivity": {"stations": ["BS2", "BS3"], "packet_bits": [1109.0], "buffer_delay_ttis": [4.0], "policies": ["A0-H3", "B-H3"], "variants": [{"execution": "fill"}, {"channel_info": "causal"}]}
   },

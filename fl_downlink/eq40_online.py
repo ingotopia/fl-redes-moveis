@@ -107,6 +107,7 @@ __all__ = [
     "execute_tti",
     "first_decision_regret",
     "highs_solver",
+    "proven_optimal",
     "run_online",
     "with_packet_size",
 ]
@@ -414,9 +415,28 @@ def cplex_solver(*, det_time_limit_ticks: float | None = None, time_limit_s: flo
     return solve
 
 
+def proven_optimal(record: om.SolveRecord) -> bool:
+    """Whether a solve proves its incumbent optimal.
+
+    Status ``optimal`` proves it. So does ``optimal_tolerance`` (CPLEX status 102)
+    when the absolute gap is below 1: the objective (40a) is an integer at every
+    integer point (Omega, d and Q are integers), so no better integer solution
+    remains. Any other status, a stop at a limit included, does not.
+    """
+
+    if record.solution is None:
+        return False
+    if record.status == "optimal":
+        return True
+    if record.status == "optimal_tolerance" and record.objective is not None and record.best_bound is not None:
+        return float(record.objective) - float(record.best_bound) < 1.0 - 1e-6
+    return False
+
+
 def _compact(record: om.SolveRecord) -> dict:
     extra = record.extra or {}
-    return {"solver": record.solver, "status": record.status, "raw_status": record.raw_status,
+    return {"solver": record.solver, "status": record.status, "proven_optimal": proven_optimal(record),
+            "raw_status": record.raw_status,
             "objective": record.objective, "best_bound": record.best_bound, "mip_gap": record.mip_gap,
             "wall_time_s": record.wall_time_s, "n_variables": record.n_variables,
             "n_constraints": record.n_constraints, "deterministic_ticks": extra.get("deterministic_ticks"),
@@ -615,7 +635,8 @@ def first_decision_regret(truth: OnlineTruth, epoch: int, *, queue, battery_j: f
     Both problems use the true arrivals, gains and harvest of the window and the
     observed state. ``regret_drops = D_fixed - D_opt`` (never negative at
     optimality); ``decision_differs`` compares the executed service with the
-    first TTI of the perfect-information optimum.
+    first TTI of the perfect-information optimum. Unless both solves are proven
+    optimal (:func:`proven_optimal`), the regret fields are ``None``.
     """
 
     window = truth.window(epoch, horizon, queue=queue, battery_j=battery_j)
@@ -632,7 +653,7 @@ def first_decision_regret(truth: OnlineTruth, epoch: int, *, queue, battery_j: f
             sol = sol.rounded()
             out.update({f"{label}_objective": int(round(record.objective)), f"{label}_drops": int(sol.d.sum()),
                         f"{label}_backlog": int(sol.Q.sum())})
-    complete = best.solution is not None and fixed.solution is not None
+    complete = proven_optimal(best) and proven_optimal(fixed)  # a regret from unproven incumbents means nothing
     out["regret_objective"] = out["fixed_objective"] - out["optimal_objective"] if complete else None
     out["regret_drops"] = out["fixed_drops"] - out["optimal_drops"] if complete else None
     out["decision_differs"] = (bool(np.any(np.round(best.solution.s[0]).astype(np.int64) != np.asarray(s0)))
@@ -706,7 +727,8 @@ class OnlineRun:
             "discarded_total_j": float(tr["discarded_j"].sum()),
             **{f"corrections_{k}": v for k, v in corrections.items()},
             "corrections_total": int(sum(corrections.values())),
-            "solves": len(solved), "solves_not_optimal": sum(d["status"] != "optimal" for d in solved),
+            "solves": len(solved),
+            "solves_not_optimal": sum(not d.get("proven_optimal", d["status"] == "optimal") for d in solved),
             "fallbacks": sum(bool(d.get("fallback")) for d in self.decisions),
             "solve_wall_total_s": float(sum(walls)), "solve_wall_median_s": float(np.median(walls)) if walls else None,
             "solve_wall_max_s": float(max(walls)) if walls else None,

@@ -24,7 +24,7 @@ Portuguese at the end of Phase A, after the CPLEX run.
 | Configuration | `config/stage2/eq40_online_v1.json` | draft; pins `eq40_offline_v1.json` (version 1.0.0) by digest |
 | Notebook | `notebooks/20b_online_value_of_information.ipynb` | staged execution; notebook 20 unchanged |
 | CPLEX limit in ticks | `ofdma_milp.solve_cplex(det_time_limit_ticks=...)` | optional, default unchanged; recorded in the settings |
-| Tests | `tests/unit/test_eq40_online.py` (42), `tests/unit/test_eq40_online_experiments.py` (15), one new adapter test | timing, leakage, execution rules, conservation, feasibility, optimality, reproducibility |
+| Tests | `tests/unit/test_eq40_online.py` (47), `tests/unit/test_eq40_online_experiments.py` (15), `tests/integration/test_notebook_20b_stages.py` (2), one new adapter test | timing, leakage, execution rules, conservation, feasibility, optimality, proven optimality, reproducibility; the notebook computes every requested stage |
 
 The older online modules (`rolling_horizon.py`, `buffers.py`,
 `forecasting.py`, `milp.py`) are not used and not changed. They model an
@@ -205,6 +205,14 @@ stations, so no homogeneous or heterogeneous scenario is constructed.
   Interrupted solves are reported apart.
 * **HiGHS (sandbox):** no limit, relative gap 0, so every solve is proven
   optimal. HiGHS has no deterministic limit.
+* **Proven optimality:** a solve counts as proven optimal with status
+  `optimal`, or with CPLEX's `optimal_tolerance` when the absolute gap is
+  below 1 (`eq40_online.proven_optimal`). Every other status counts as
+  interrupted, including a stop at a limit with an incumbent. The regret of
+  stage 4 is reported only when both of its solves are proven optimal.
+* **Stage 3** has its own limits: 420,000 ticks with CPLEX (about 300 s on
+  the WSL2 machine, the offline level of notebook 20) and 120 s with HiGHS.
+  It solves one long offline window per case.
 * **Measured in the sandbox (HiGHS 1.x through SciPy 1.18.1, two cores):**
   - a three-TTI window at full scale (15 resource blocks, 3 users, 15 MCSs;
     2,067 variables) took 4–21 s to prove optimal at the literal energy level
@@ -342,6 +350,18 @@ settings:
   the first run printed, so that every stage goes into the same folder.
 * `REUSE_FOLDER`: empty to compute. To read a stored execution, give its
   folder, for example `results/eq40_online/exploratory/sandbox-highs-pilot`.
+* `SMOKE_TEST`: when true, every selected stage runs on one tiny case (four
+  TTIs) and writes to a separate folder ending in `-smoke`. It checks the
+  whole pipeline with the real solver in a few minutes and produces no
+  result. Run it once, with `STAGES_TO_RUN = "s0,s1,s2,s3,s4,s5"`, before the
+  real stages.
+
+An unknown stage id stops the notebook, and so does a selected stage that
+writes no output. The first delivery (7 December 2026) lacked both checks:
+it compared `"s0"` with the folder name `"s0_timing"`, so in WSL2 every stage
+was skipped silently and no solve ran. `tests/integration/test_notebook_20b_stages.py`
+now runs the notebook's computing branch in smoke mode with HiGHS, so the
+same failure cannot pass the test suite again.
 
 The environment variables `EQ40_ONLINE_STAGES`, `EQ40_ONLINE_RUN_ID`,
 `EQ40_ONLINE_REUSE` and `EQ40_SOLVER` override these settings when the notebook

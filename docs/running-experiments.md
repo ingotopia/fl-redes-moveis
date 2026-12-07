@@ -17,7 +17,7 @@ All commands assume the activated WSL2 environment of
 | Notebook 18 (buffer simulation; needs the exports of notebook 17 for its last section) | open and run all cells | no | ~1.5 min |
 | Notebook 19 (MILP formulation; needs the exports of notebook 17 for section 10; no CPLEX) | open and run all cells | no | ~5 s |
 | Notebook 20 (offline Eq. (40): consistency tests and exploratory runs; `config/stage2/eq40_offline_v1.json`) | open and run all cells; with CPLEX installed it runs the full level, otherwise a reduced HiGHS level (`EQ40_SOLVER`, `EQ40_RUN_LEVEL` override) | no | CPLEX full level: about 30–60 min (block B.2 up to 30 min); HiGHS quick level: about 15 min |
-| Notebook 20b (online Eq. (40), Phase A; `config/stage2/eq40_online_v1.json`) | run all cells; the first code cell selects the stages (`s0,s1` first, then `s2`, then `s3,s4,s5`) and the run to continue; see `docs/stage2-online-phase-a.md` | no | sandbox HiGHS: stages `s0,s1` about 1 min, `s2` about 20 min, `s3`–`s5` about 35 min; CPLEX: measured by stage `s0` |
+| Notebook 20b (online Eq. (40), Phase A; `config/stage2/eq40_online_v1.json`) | run all cells; the first code cell selects the stages (`s0,s1` first, then `s2`, then `s3,s4,s5`) and the run to continue; `SMOKE_TEST = True` checks every stage on one tiny case first; see `docs/stage2-online-phase-a.md` | no | sandbox HiGHS: stages `s0,s1` about 1 min, `s2` about 20 min, `s3`–`s5` about 35 min; CPLEX: measured by stage `s0` |
 | Notebook 21 | structure only; do not run | — | — |
 | One Flower run (30 rounds, 3 SuperNodes) | see below | **yes** | minutes per run |
 | Notebooks 07, 10, 13 (full grids) | Jupyter | **yes, unless cached** | hours |

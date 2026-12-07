@@ -501,3 +501,46 @@ def test_cplex_shrinking_horizon_attains_the_offline_optimum_and_repeats_exactly
     assert runs[0].summary()["online_objective"] == round(offline.objective)
     assert runs[0].digest() == runs[1].digest()
     assert all(d["status"] == "optimal" for d in runs[0].decisions)
+
+
+# ---------------------------------------------------------------------------
+# 8. Proven optimality: CPLEX stops with "optimal_tolerance" at an absolute gap below 1
+# ---------------------------------------------------------------------------
+
+
+def _record(status, objective, bound, solution):
+    return om.SolveRecord(solver="test", solver_version="", status=status, raw_status=status, objective=objective,
+                          best_bound=bound, mip_gap=None, wall_time_s=0.0, n_variables=0, n_constraints=0, n_binary=0,
+                          n_general_integer=0, n_continuous=0, n_nonzeros=0, n_fixed=0, settings={}, solution=solution)
+
+
+@pytest.mark.parametrize("status, bound, proven", [
+    ("optimal", None, True),
+    ("optimal_tolerance", "objective - 0.5", True),  # integer objective: a gap below 1 proves optimality
+    ("optimal_tolerance", "objective - 1.0", False),
+    ("limit_feasible", "objective - 0.5", False),
+])
+def test_solves_are_counted_as_proven_optimal_only_when_the_gap_proves_it(congested, status, bound, proven):
+    def solver(model):
+        best = om.solve_highs(model, mip_rel_gap=0.0)
+        value = None if bound is None else eval(bound, {"objective": best.objective})
+        return _record(status, best.objective, value, best.solution)
+
+    run = eo.run_online(congested, eo.MilpPolicy(solver), steps=2, horizon=2, arrival_info="perfect")
+    assert all(d["proven_optimal"] is proven for d in run.decisions)
+    assert run.summary()["solves_not_optimal"] == (0 if proven else 2)
+
+
+def test_online_controller_drives_the_cplex_adapter_with_a_tick_limit(congested, monkeypatch):
+    """Data flow only: the CPLEX stand-in (tests/unit/_fake_cplex.py) solves with HiGHS."""
+
+    import _fake_cplex
+
+    _fake_cplex.install(monkeypatch)
+    solver = eo.cplex_solver(det_time_limit_ticks=14_000.0)
+    run = eo.run_online(congested, eo.MilpPolicy(solver), steps=3, horizon=3, arrival_info="perfect")
+    reference = eo.run_online(congested, eo.MilpPolicy(HIGHS), steps=3, horizon=3, arrival_info="perfect")
+    assert all(d["solver"] == "cplex" and d["proven_optimal"] for d in run.decisions)
+    assert run.summary()["drops_total"] == reference.summary()["drops_total"]
+    assert run.settings["solver"]["det_time_limit_ticks"] == 14_000.0
+    assert run.settings["solver"]["mip_abs_gap"] == 0.0 and run.settings["solver"]["threads"] == 1
