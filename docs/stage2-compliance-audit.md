@@ -40,6 +40,19 @@ script `scripts/audit_stage2_compliance.py` that reproduces its numbers.
   cross-check both prove optimality, they agree exactly. 38 of the 96 solves
   stopped at the 60 s / 300 s limits, so the handling of stopped solves (H9)
   has to be decided before the publication candidates are run.
+* **Update 4 (7 December 2026, Phase A of the revision of 6 December):**
+  the online controller of decision (d) is implemented in
+  `fl_downlink/eq40_online.py`, a new module that reuses Eq. (40) unchanged
+  for every window; the older online modules are untouched. Proposals now on
+  the table: D1 (oracle channel and energy information for the
+  value-of-information diagnosis, causal variant as sensitivity) and D2b
+  (execution rule `truncate`, `fill` as sensitivity). Energy (H5 revision):
+  at the base article's literal level, energy does limit the radio capacity
+  of far users, so the online study scales harvest and battery together by
+  1000, a hypothesis backed by a per-TTI certificate. `solve_cplex` gained an
+  optional deterministic limit in ticks (default unchanged). Notebook 20b and
+  `config/stage2/eq40_online_v1.json` (draft) hold the Phase A protocol;
+  details in `docs/stage2-online-phase-a.md`.
 
 Status labels: **COMPLIANT** (*conforme*: implemented and validated by
 executed tests); **PARTIAL** (*parcial*: implemented incompletely);
@@ -462,12 +475,12 @@ Only decisions that still need a methodological definition are listed.
 
 | Id | Decision | Options and evidence |
 |---|---|---|
-| D1 | Online information on channel gains and harvested energy, for the current and future TTIs | (i) current TTI known, future by persistence; (ii) current TTI known, future by the expected value of the generator; (iii) future known, reported only as an oracle, never as online. None is implemented. **Update:** offline uses perfect knowledge (decision 4). Online is still open, and no code supplies future α or H. |
+| D1 | Online information on channel gains and harvested energy, for the current and future TTIs | (i) current TTI known, future by persistence; (ii) current TTI known, future by the expected value of the generator; (iii) future known, reported only as an oracle, never as online. None is implemented. **Update:** offline uses perfect knowledge (decision 4). Online is still open, and no code supplies future α or H. **Update 4:** `eq40_online` offers `oracle` (true α and H of the window, the same for every policy; used for the value-of-information diagnosis) and `causal` (large-scale gain on every resource block, mean harvest); with energy certified sufficient, the MCS choice does not depend on α. Proposed, pending review. |
 | D2 | Planning window of the rolling model | **Resolved** (2 December 2026): option (d) of section 5.3, planning at the end of TTI t for TTIs t + 1, …, t + H and executing the first decision only |
-| D2b | Executing a plan made with forecasts when the realised A_{t+1} differs from Â_{t+1\|t} (**update**, new) | The planned s_{t+1} can exceed the admitted queue, and `BufferSimulator` rejects such a service. Options include serving min(s, Q̃) with the planned subcarriers, or re-solving TTI t + 1 with the realised arrivals. Only notebook 21 is affected. |
+| D2b | Executing a plan made with forecasts when the realised A_{t+1} differs from Â_{t+1\|t} (**update**, new) | The planned s_{t+1} can exceed the admitted queue, and `BufferSimulator` rejects such a service. Options include serving min(s, Q̃) with the planned subcarriers, or re-solving TTI t + 1 with the realised arrivals. Only notebook 21 is affected. **Update 4:** implemented in `eq40_online.execute_tti` as rule `truncate` (s = min(s_plan, admitted), planned subcarriers; users left without packets release theirs) and rule `fill` (the planned subcarriers carry every admitted packet that fits), with an energy correction for causal information. Proposed: `truncate` as the main rule, `fill` as sensitivity (notebook 20b, stage 5). |
 | D3 | Numerical scenario | N; M₊ with r_m and γ_m; τ; σ²; ℓ; the channel model for α; the harvesting chain (S, P, H_max); B_max; b_0; F_j; J. Document A defines the symbols but not the values, and the base article was not available. **Update:** the base article was consulted. Its values and the missing parameters are in `fl_downlink/ofdma_parameters.py` and in report section 5; the unit of r and the linear reading of γ need confirmation. **Update (decision of 2 December 2026):** the Markov chain (S, P, initial distribution) is removed from the list. It is not part of Eq. (40) (Document A, §3.4), and H_i is exogenous. Still open, to be discussed with the supervisor: τ; the units of the MCS table; the generation of α and of the H_i sequences; ℓ and F_j; b₀ and Q₀; the source of A. |
 | D4 | Integer rule for forecast arrivals, since Eq. (40) needs A ∈ ℤ≥0 | rint of the mean (current), the Poisson median at h = 1, or an upper quantile |
-| D5 | Solver budget and tie-breaking | time limit per epoch, MIP-gap tolerance, fallback at the limit, deterministic choice among optimal plans. **Update:** for exact lexicographic optima use a relative gap of 0 with an absolute gap of 0.999, or the two-stage solve. Energy and ω are not priced by (40a), so any tie-break on them would be a new criterion (report §6). |
+| D5 | Solver budget and tie-breaking | time limit per epoch, MIP-gap tolerance, fallback at the limit, deterministic choice among optimal plans. **Update:** for exact lexicographic optima use a relative gap of 0 with an absolute gap of 0.999, or the two-stage solve. Energy and ω are not priced by (40a), so any tie-break on them would be a new criterion (report §6). **Update 4:** online solves use a deterministic CPLEX limit (14,000 ticks, one thread, deterministic mode, absolute gap 0.999), the same for every policy; a solve without an incumbent executes no transmission and is counted. Choices among equally good plans (for example which user gets the last resource block when no arrival is expected) stay with the solver and are documented as such. |
 | D6 | CPLEX licence (a resource) | **Resolved and verified:** academic COS 22.2.0 in WSL2; `scripts/check_cplex_runtime.py` reports the full edition (report §7.1). |
 
 The brief and Eq. (40) settle four items of the old open list. The fairness

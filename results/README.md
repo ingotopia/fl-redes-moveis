@@ -43,6 +43,7 @@ failed or incompatible attempts and are not results.
 | `buffer_simulation/` | notebook 18 | simulation design, run and per-user summaries, checks, interface check (files below) |
 | `milp_formulation/` | notebook 19 | worked examples, exhaustive and simulator checks of the MILP formulation, HiGHS cross-check (files below) |
 | `eq40_offline/` | notebook 20 | offline Eq. (40) runs: `exploratory/<run_id>/` (Part A checks and Part B blocks, each with `runs.csv`, trajectories, logs and a manifest); `candidates/` reserved for Part C after the protocol freeze (files below) |
+| `eq40_online/` | notebook 20b | online (rolling-horizon) Eq. (40) runs of Phase A: `exploratory/<run_id>/<stage>/` with `runs.csv`, `decisions.csv`, `regret.csv`, `trajectories.npz` and a manifest (files below) |
 
 ### `multi_step_forecasting/` (notebook 17)
 
@@ -105,4 +106,26 @@ sandbox (the cross-check):
 | `<block>/manifest.json`, `manifest.json` | configuration digest, solver protocol, environment, git state, file digests; acceptance checks |
 | `runs_all.csv`, `summary.csv`, `sensitivity_vs_baseline.csv`, `acceptance.csv` | Part B summaries and the acceptance criteria |
 | `figures/` | channel gains, energy scale, incremental horizons, trajectory example, solve times (PDF, PNG and CSV) |
+
+### `eq40_online/` (notebook 20b)
+
+Exploratory online runs of Phase A (revision of 6 December 2026) with
+`config/stage2/eq40_online_v1.json` (draft), which pins the offline
+configuration by digest; not publication results. One folder per execution,
+`exploratory/<run_id>/`, with one subfolder per stage (`s0_timing`,
+`s1_energy`, `s2_value_of_information`, `s3_offline_reference`, `s4_regret`,
+`s5_sensitivity/<variant>`). `sandbox-highs-pilot` is the development pilot
+run with HiGHS in the sandbox (single seed and window); registered runs use
+CPLEX in WSL2.
+
+| File | Content |
+|---|---|
+| `<stage>/runs.csv` | one row per (case, policy): case factors, offered load, drops, backlog, served, energy indicators, corrections, solve statistics, truth and run digests |
+| `<stage>/decisions.csv` | one row per decision epoch: solver status, objective, bound, gap, wall time, ticks (CPLEX), window digest, fallback flag |
+| `<stage>/regret.csv` | first-decision regret per epoch (stage 4 only) |
+| `<stage>/trajectories.npz` | per-TTI arrays keyed `<case>/<policy>/<field>` (arrivals, drops, service, queues, battery, energy, executed allocation) |
+| `<stage>/manifest.json` | configuration digests, solver settings, environment, git state, code and file SHA-256 |
+| `s1_energy/energy.csv`, `s3_offline_reference/offline.csv` | energy certificate and LQF outcomes by energy factor; offline optimum over the first 24 TTIs |
+| `verification.csv` | every stored run re-checked against Eq. (40) on rebuilt realised data (written by notebook 20b) |
+| `figures/` | energy certificate and value of information (PDF, PNG and CSV) |
 

@@ -1064,10 +1064,12 @@ def solve_cplex(model: Eq40Model, *, time_limit_s: float | None = None, mip_rel_
                 mip_abs_gap: float | None = None, threads: int | None = None, deterministic: bool = True,
                 seed: int | None = None, workmem_mb: float | None = None, node_file: int | None = None,
                 work_dir: str | None = None, log_path: str | None = None,
-                lp_path: str | None = None) -> SolveRecord:
+                lp_path: str | None = None, det_time_limit_ticks: float | None = None) -> SolveRecord:
     """Solve Eq. (40) with CPLEX through its Python API (``import cplex``).
 
-    Parameters map to CPLEX parameters: ``timelimit``, ``mip.tolerances.mipgap``
+    Parameters map to CPLEX parameters: ``timelimit``, ``dettimelimit``
+    (deterministic limit in ticks: with ``parallel = 1`` an interrupted solve
+    stops at the same point on the same machine), ``mip.tolerances.mipgap``
     and ``absmipgap``, ``threads``, ``parallel`` (1 = deterministic),
     ``randomseed``, ``workmem`` (MB) and ``mip.strategy.file`` (node file; 3 =
     compressed on disk, useful when RAM is short), ``workdir``. Values left at
@@ -1087,9 +1089,10 @@ def solve_cplex(model: Eq40Model, *, time_limit_s: float | None = None, mip_rel_
     from .cplex_runtime import COMMUNITY_EDITION_LIMIT, classify_cplex_error
 
     payload = cplex_payload(model)
-    requested = {"time_limit_s": time_limit_s, "mip_rel_gap": mip_rel_gap, "mip_abs_gap": mip_abs_gap,
-                 "threads": threads, "deterministic": deterministic, "seed": seed, "workmem_mb": workmem_mb,
-                 "node_file": node_file, "work_dir": work_dir}
+    requested = {"time_limit_s": time_limit_s, "det_time_limit_ticks": det_time_limit_ticks,
+                 "mip_rel_gap": mip_rel_gap, "mip_abs_gap": mip_abs_gap, "threads": threads,
+                 "deterministic": deterministic, "seed": seed, "workmem_mb": workmem_mb, "node_file": node_file,
+                 "work_dir": work_dir}
     settings = {"objective": "weighted", "drop_weight": float(model.instance.drop_weight),
                 "note": "Eq. (40a): Omega * sum d + sum Q with Omega = 1 + T * sum_j F_j",
                 "energy_unit_j": model.energy_unit_j, **requested}
@@ -1111,6 +1114,8 @@ def solve_cplex(model: Eq40Model, *, time_limit_s: float | None = None, mip_rel_
         params = problem.parameters
         if time_limit_s is not None:
             params.timelimit.set(float(time_limit_s))
+        if det_time_limit_ticks is not None:
+            params.dettimelimit.set(float(det_time_limit_ticks))
         if mip_rel_gap is not None:
             params.mip.tolerances.mipgap.set(float(mip_rel_gap))
         if mip_abs_gap is not None:
@@ -1128,7 +1133,8 @@ def solve_cplex(model: Eq40Model, *, time_limit_s: float | None = None, mip_rel_
         if work_dir is not None:
             params.workdir.set(str(work_dir))
         settings["effective"] = {
-            "timelimit": params.timelimit.get(), "mipgap": params.mip.tolerances.mipgap.get(),
+            "timelimit": params.timelimit.get(), "dettimelimit": params.dettimelimit.get(),
+            "mipgap": params.mip.tolerances.mipgap.get(),
             "absmipgap": params.mip.tolerances.absmipgap.get(), "threads": params.threads.get(),
             "parallel": params.parallel.get(), "randomseed": params.randomseed.get(),
             "workmem": params.workmem.get(), "node_file": params.mip.strategy.file.get(),

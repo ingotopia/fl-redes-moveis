@@ -220,6 +220,22 @@ def test_adapter_round_trip_with_the_stand_in(monkeypatch, tmp_path):
     assert record.to_dict()["licence"]["edition"] == record.licence["edition"]
 
 
+def test_adapter_sets_the_deterministic_time_limit_only_when_asked(monkeypatch):
+    """``dettimelimit`` (ticks) keeps an interrupted solve reproducible; the default stays CPLEX's."""
+
+    import _fake_cplex
+
+    _fake_cplex.install(monkeypatch)
+    model = om.build_eq40_model(tiny())
+    default = om.solve_cplex(model, threads=1, seed=7)
+    limited = om.solve_cplex(model, threads=1, seed=7, det_time_limit_ticks=14_000.0)
+    assert default.settings["det_time_limit_ticks"] is None
+    assert default.settings["effective"]["dettimelimit"] == pytest.approx(1e75)
+    assert limited.settings["det_time_limit_ticks"] == 14_000.0
+    assert limited.settings["effective"]["dettimelimit"] == pytest.approx(14_000.0)
+    assert limited.objective == default.objective
+
+
 def test_adapter_records_the_community_edition_limit(monkeypatch):
     import _fake_cplex
 

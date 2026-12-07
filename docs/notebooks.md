@@ -32,6 +32,7 @@ and notebook 21 is a structure only (not executed).
 | 18 | `18_buffer_simulation.ipynb` | How do losses and delays respond to load, buffer size, arrival variability and simple rules? Rolling-horizon interface check | no | `results/buffer_simulation/` |
 | 19 | `19_milp_mathematical_formulation.ipynb` | Does the MILP describe the simulated buffers exactly? Formulation, exact tail drop, lexicographic objective, validation without CPLEX | no | `results/milp_formulation/` |
 | 20 | `20_milp_buffer_management.ipynb` | Offline Eq. (40a)–(40p) with CPLEX: parameter protocol (`docs/stage2-experimental-parameters.md`), consistency tests (Part A), exploratory runs on the training partition (Part B); publication candidates locked (Part C); acceptance criteria B1–B7 and P1–P7 | `results/eq40_offline/exploratory/<run_id>/` | — |
+| 20b | `20b_online_value_of_information.ipynb` | Phase A of the revision of 6 December 2026: online Eq. (40) controller (plan at the end of t for t+1..t+H, execute t+1), energy certificate, traffic and buffer stress, value of knowing arrivals (no forecaster), staged execution (`EQ40_ONLINE_STAGES`); see `docs/stage2-online-phase-a.md` | `results/eq40_online/exploratory/<run_id>/` | — |
 | 21 | `21_predictive_buffer_evaluation.ipynb` | *Structure only:* evaluation of forecast-driven decisions against rules and an oracle | — | — |
 
 Notes:

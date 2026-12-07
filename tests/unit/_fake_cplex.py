@@ -48,6 +48,7 @@ class _Node:
 def _parameters():
     p = _Node()
     p.timelimit, p.threads, p.parallel = _Param(1e75), _Param(0), _Param(0)
+    p.dettimelimit = _Param(1e75)
     p.randomseed, p.workmem, p.workdir = _Param(202001241), _Param(2048.0), _Param(".")
     p.mip = _Node()
     p.mip.tolerances = _Node()

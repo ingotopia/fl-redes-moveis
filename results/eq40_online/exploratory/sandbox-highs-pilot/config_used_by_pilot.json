@@ -1,0 +1,224 @@
+{
+  "schema": "fl-redes-moveis/stage2-eq40-online/1",
+  "version": "1.0.0",
+  "status": "draft - Phase A (notebook 20b); no packet size, buffer size or energy level is adopted before the analysis of the CPLEX pilot",
+  "date": "2026-12-07",
+  "protocol_frozen": false,
+  "scope": "Online (rolling-horizon) control with Eq. (40a)-(40p) unchanged: energy sufficiency, traffic and buffer stress, and the value of knowing future arrivals (no forecaster yet). Supervisor's revision of 6 December 2026.",
+  "base_config": {
+    "path": "config/stage2/eq40_offline_v1.json",
+    "version": "1.0.0",
+    "digest": "2b71e96a26b09ed798d677953f2d0220fe1076d8a50a1c51e8ace4f0bc0191ae",
+    "note": "Physical parameters (MCS table, channel, noise, harvest levels, battery rule, partitions, seeds) come from the offline configuration, which this file pins by digest and does not modify."
+  },
+  "timing": {
+    "convention": "At the end of TTI t the controller observes Q_t and b_t, plans TTIs t+1..t+H with Eq. (40) (T = H, initial state = observed state) and executes only TTI t+1. Inside TTI t+1 the arrivals are admitted with tail drop before any transmission; harvest is stored (the excess is discarded); the executed allocation transmits.",
+    "consequence": "A transmission during t+1 cannot recover packets dropped at the start of t+1. With H = 1 the plan cannot depend on arrivals two or more TTIs ahead."
+  },
+  "energy": {
+    "class": "hypothesis",
+    "level": "article_literal",
+    "factor": 1000.0,
+    "initial_battery": "half",
+    "statement": "Harvest and battery of the base article's literal level (peak harvest 112 mW, battery 208 mW x tau) multiplied together by 1000: mean harvest 56 mJ per TTI, battery 208 mJ. The rows (40k)-(40m) stay in the model; the factor only makes them slack.",
+    "evidence": "Solver-free certificate (fl_downlink.eq40_online_experiments.energy_certificate): in every TTI the battery, recursively charged with the true harvest and discharged by the most expensive full-capacity allocation (top MCS on every resource block, most expensive user), never runs out; then no allocation of any policy can be limited by energy. Development check (seed 42, three windows of 200 TTIs per station): certified in 1,800 of 1,800 TTIs at factor 1000, in 0-87.5% of the TTIs of each window at factor 1 (article-literal) and in 91-100% at factor 100.",
+    "reason": "Supervisor: a severe energy limitation should not be part of the problem at this stage, because it can mask the gains of the proposal. At the literal level the radio capacity of far users is limited by energy: all 15 resource blocks at the top MCS cost a far user a median of 0.7-8.4 mJ per TTI against 56 microjoules of mean harvest.",
+    "exploratory_factors": [
+      1.0,
+      10.0,
+      100.0
+    ],
+    "exploratory_note": "Factors below 1000 and the calibrated level of notebook 20 (0.381 mW mean harvest) are kept as exploratory references only."
+  },
+  "traffic": {
+    "arrivals": "Stage I training series (TTIs 201-3500), unchanged; no intensity transformation in this version",
+    "packet_bits_candidates": [
+      776.0,
+      1109.0
+    ],
+    "packet_bits_note": "Candidates near the operational limit, explored in the pilot, none adopted: with ample energy 15 RBs x 933 bits carry at most floor(13995 / ell) whole packets per TTI (18 for 776 bits, 12 for 1109 bits). Mean offered loads (training, five seeds): BS1 4.82, BS2 11.99, BS3 18.15 packets per TTI.",
+    "buffer_delay_ttis_candidates": [
+      2.0,
+      4.0
+    ],
+    "buffer_rule": "F_j = ceil(D lambda_j), as in the offline configuration",
+    "initial_queue": "empty"
+  },
+  "policies": {
+    "A0-H3": {
+      "kind": "milp",
+      "arrival_info": "none",
+      "horizon": 3,
+      "role": "no knowledge of future arrivals (main reference)"
+    },
+    "A0-H1": {
+      "kind": "milp",
+      "arrival_info": "none",
+      "horizon": 1,
+      "role": "no knowledge of future arrivals, one-TTI window"
+    },
+    "B-H3": {
+      "kind": "milp",
+      "arrival_info": "perfect",
+      "horizon": 3,
+      "role": "true arrivals of the window (oracle; main predictive horizon)"
+    },
+    "B-H1": {
+      "kind": "milp",
+      "arrival_info": "perfect",
+      "horizon": 1,
+      "role": "true arrivals of the next TTI only (complementary)"
+    },
+    "LQF": {
+      "kind": "lqf",
+      "arrival_info": "none",
+      "horizon": 1,
+      "role": "longest queue first on resource blocks, no arrival knowledge (deterministic reference)"
+    }
+  },
+  "horizons": {
+    "main": 3,
+    "complementary": 1
+  },
+  "execution_rule": {
+    "main": "truncate",
+    "sensitivity": "fill",
+    "energy_correction": "remove assignments in decreasing order of true energy until the allocation fits; then cut the service to the remaining bits",
+    "release": "users left with no packet release their resource blocks ((40j))"
+  },
+  "channel_information": {
+    "main": "oracle",
+    "variant": "causal",
+    "causal_definition": "large-scale gain of each user on every resource block and the mean harvest of the process"
+  },
+  "runs": {
+    "partition": "exploration",
+    "stage1_seeds": [
+      42
+    ],
+    "starts_stream": 0,
+    "starts_count": 1,
+    "lookahead": 2,
+    "max_steps": 200,
+    "note": "lookahead = H_max - 1 TTIs of realised data after the last executed TTI, for the receding windows and the regret diagnostic; window starts are drawn for runs of max_steps TTIs, so shorter runs are prefixes of longer ones"
+  },
+  "stages": {
+    "s0_timing": {
+      "stations": [
+        "BS3"
+      ],
+      "packet_bits": [
+        1109.0
+      ],
+      "buffer_delay_ttis": [
+        4.0
+      ],
+      "steps": 20,
+      "policies": [
+        "A0-H3",
+        "B-H3",
+        "A0-H1",
+        "B-H1",
+        "LQF"
+      ],
+      "purpose": "measure solve times before any larger run; decision rule in notebook 20b"
+    },
+    "s1_energy": {
+      "factors": [
+        1.0,
+        10.0,
+        100.0,
+        1000.0
+      ],
+      "steps": 100,
+      "solver_free": true,
+      "lqf_outcomes": true,
+      "purpose": "per-TTI certificate and the effect of the energy level on a fixed causal policy"
+    },
+    "s2_value_of_information": {
+      "stations": [
+        "BS1",
+        "BS2",
+        "BS3"
+      ],
+      "packet_bits": [
+        776.0,
+        1109.0
+      ],
+      "buffer_delay_ttis": [
+        2.0,
+        4.0
+      ],
+      "steps": 100,
+      "policies": [
+        "A0-H3",
+        "A0-H1",
+        "B-H3",
+        "B-H1",
+        "LQF"
+      ]
+    },
+    "s3_offline_reference": {
+      "window_ttis": 24,
+      "purpose": "offline optimum C over the first TTIs of each stage-2 case (same initial state)"
+    },
+    "s4_regret": {
+      "policies": [
+        "A0-H3",
+        "LQF"
+      ],
+      "horizon": 3,
+      "packet_bits": [
+        1109.0
+      ],
+      "buffer_delay_ttis": [
+        4.0
+      ],
+      "purpose": "first-decision regret under perfect information (anticipation opportunities)"
+    },
+    "s5_sensitivity": {
+      "stations": [
+        "BS2",
+        "BS3"
+      ],
+      "packet_bits": [
+        1109.0
+      ],
+      "buffer_delay_ttis": [
+        4.0
+      ],
+      "policies": [
+        "A0-H3",
+        "B-H3"
+      ],
+      "variants": [
+        {
+          "execution": "fill"
+        },
+        {
+          "channel_info": "causal"
+        }
+      ]
+    }
+  },
+  "solver_protocol": {
+    "class": "protocol",
+    "cplex": {
+      "runtime": "IBM ILOG CPLEX 22.2.0.0 (academic)",
+      "det_time_limit_ticks": 14000.0,
+      "threads": 1,
+      "parallel": "deterministic",
+      "randomseed": 2026,
+      "mipgap": 0.0,
+      "absmipgap": 0.0,
+      "note": "the same budget for every policy; about 10 s on the WSL2 machine (median 1,404 ticks/s in notebook 20), a ceiling, not an expected time"
+    },
+    "highs": {
+      "role": "development and cross-checks in the sandbox",
+      "mip_rel_gap": 0.0,
+      "time_limit_s": null,
+      "note": "HiGHS has no deterministic limit; runs without a limit, so every solve is proven optimal or the run is reported as incomplete"
+    },
+    "timing_caveat": "Solve times of seconds do not show feasibility within a 1 ms TTI; decision quality is evaluated in simulation, separately from timing."
+  }
+}
