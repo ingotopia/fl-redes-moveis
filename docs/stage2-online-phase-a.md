@@ -24,7 +24,7 @@ Portuguese at the end of Phase A, after the CPLEX run.
 | Configuration | `config/stage2/eq40_online_v1.json` | draft; pins `eq40_offline_v1.json` (version 1.0.0) by digest |
 | Notebook | `notebooks/20b_online_value_of_information.ipynb` | staged execution; notebook 20 unchanged |
 | CPLEX limit in ticks | `ofdma_milp.solve_cplex(det_time_limit_ticks=...)` | optional, default unchanged; recorded in the settings |
-| Tests | `tests/unit/test_eq40_online.py` (47), `tests/unit/test_eq40_online_experiments.py` (15), `tests/integration/test_notebook_20b_stages.py` (2), one new adapter test | timing, leakage, execution rules, conservation, feasibility, optimality, proven optimality, reproducibility; the notebook computes every requested stage |
+| Tests | `tests/unit/test_eq40_online.py` (53), `tests/unit/test_eq40_online_experiments.py` (15), `tests/integration/test_notebook_20b_stages.py` (2), one new adapter test | timing, leakage, execution rules, conservation, feasibility, optimality, proven optimality, reproducibility; the notebook computes every requested stage |
 
 The older online modules (`rolling_horizon.py`, `buffers.py`,
 `forecasting.py`, `milp.py`) are not used and not changed. They model an
@@ -208,8 +208,26 @@ stations, so no homogeneous or heterogeneous scenario is constructed.
 * **Proven optimality:** a solve counts as proven optimal with status
   `optimal`, or with CPLEX's `optimal_tolerance` when the absolute gap is
   below 1 (`eq40_online.proven_optimal`). Every other status counts as
-  interrupted, including a stop at a limit with an incumbent. The regret of
-  stage 4 is reported only when both of its solves are proven optimal.
+  interrupted, including a stop at a limit with an incumbent (CPLEX statuses
+  131 and 132 of the deterministic limit are labelled `limit_feasible` and
+  `limit_no_solution`). The regret of stage 4 is reported only when both of
+  its solves are proven optimal.
+* **Interrupted solves (rule of 7 December 2026, chosen by the user).** An
+  interrupted solve is accepted when its bound proves the incumbent's planned
+  drops minimal (`eq40_online.drops_proven`): bound > Ω × planned drops − 1.
+  The backlog of a window is below Ω, so every solution with fewer drops has
+  an objective of at most Ω × D − 1. The incumbent is executed, and the solve
+  is counted and reported apart. Stage 0 lets stage 2 run if, for A0-H3 and
+  B-H3, the median is at most 2 s, every interrupted solve has its drops
+  proven and every solve has an incumbent. Over each stage with at least 100
+  solves per policy, criterion O8 also requires interrupted solves to be at
+  most 2% of each MILP policy's solves. The rule declared before the first
+  run required zero interrupted solves. The first CPLEX stage 0
+  (`20261207T042544Z-cplex`) proved 79 of 80 solves optimal, with medians of
+  0.26 s (A0-H3), 0.046 s (B-H3) and 0.005 s (H = 1), at about 1,340
+  ticks/s. One A0-H3 window stopped at 14,014.7 ticks (10.4 s, 152,816 nodes)
+  with objective 102 and bound 101 and no planned drops; the limit stayed at
+  14,000 ticks.
 * **Stage 3** has its own limits: 420,000 ticks with CPLEX (about 300 s on
   the WSL2 machine, the offline level of notebook 20) and 120 s with HiGHS.
   It solves one long offline window per case.
@@ -357,7 +375,10 @@ settings:
   real stages.
 
 An unknown stage id stops the notebook, and so does a selected stage that
-writes no output. The first delivery (7 December 2026) lacked both checks:
+writes no output. So does a kernel that imported an older version of the
+modules (`eq40_online_experiments.stale_modules`): restart the kernel after
+updating the code, because Python does not re-read a module already
+imported. The first delivery (7 December 2026) lacked both checks:
 it compared `"s0"` with the folder name `"s0_timing"`, so in WSL2 every stage
 was skipped silently and no solve ran. `tests/integration/test_notebook_20b_stages.py`
 now runs the notebook's computing branch in smoke mode with HiGHS, so the

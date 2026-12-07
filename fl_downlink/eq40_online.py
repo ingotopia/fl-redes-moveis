@@ -82,6 +82,7 @@ import math
 import time
 from dataclasses import dataclass, field
 from functools import cached_property
+from pathlib import Path
 from typing import Callable, Protocol
 
 import numpy as np
@@ -104,6 +105,7 @@ __all__ = [
     "Plan",
     "TtiOutcome",
     "cplex_solver",
+    "drops_proven",
     "execute_tti",
     "first_decision_regret",
     "highs_solver",
@@ -112,6 +114,7 @@ __all__ = [
     "with_packet_size",
 ]
 
+SOURCE_SHA256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()  # see eq40_online_experiments.stale_modules
 ARRIVAL_SOURCES = ("none", "perfect")
 CHANNEL_SOURCES = ("oracle", "causal")
 EXECUTION_RULES = ("truncate", "fill")
@@ -433,6 +436,25 @@ def proven_optimal(record: om.SolveRecord) -> bool:
     return False
 
 
+def drops_proven(record: om.SolveRecord, drop_weight: int) -> bool:
+    """Whether a solve proves that its incumbent's planned drops are minimal (rule of 7 December 2026).
+
+    With ``Omega = 1 + T * sum_j F_j`` and backlog ``Phi <= T * sum_j F_j < Omega``,
+    every solution with fewer drops than the incumbent's ``D`` has an objective
+    of at most ``Omega * D - 1``. A best bound above that value rules all of
+    them out, so the incumbent is lexicographically optimal in drops and at
+    most ``objective - bound`` units of backlog from optimal. A proven-optimal
+    solve proves its drops too.
+    """
+
+    if proven_optimal(record):
+        return True
+    if record.solution is None or record.best_bound is None:
+        return False
+    planned = round(float(np.sum(record.solution.d)))
+    return float(record.best_bound) > int(drop_weight) * planned - 1 + 1e-6
+
+
 def _compact(record: om.SolveRecord) -> dict:
     extra = record.extra or {}
     return {"solver": record.solver, "status": record.status, "proven_optimal": proven_optimal(record),
@@ -453,7 +475,10 @@ class MilpPolicy:
     def plan(self, info: InformationSet) -> Plan:
         window = info.window_instance()
         record = self.solver(om.build_eq40_model(window))
-        compact = {**_compact(record), "policy": self.name, "window_digest": canonical_digest(window.to_dict())}
+        compact = {**_compact(record), "policy": self.name, "window_digest": canonical_digest(window.to_dict()),
+                   "drop_weight": int(window.drop_weight), "drops_proven": drops_proven(record, window.drop_weight),
+                   "planned_drops": (None if record.solution is None
+                                     else round(float(np.sum(record.solution.d))))}
         if record.solution is None:
             return Plan.idle(info, record=compact, fallback=True)
         solution = record.solution
@@ -729,6 +754,9 @@ class OnlineRun:
             "corrections_total": int(sum(corrections.values())),
             "solves": len(solved),
             "solves_not_optimal": sum(not d.get("proven_optimal", d["status"] == "optimal") for d in solved),
+            "solves_interrupted": sum(not d.get("proven_optimal", d["status"] == "optimal") for d in solved),
+            "solves_interrupted_drops_proven": sum(not d.get("proven_optimal", d["status"] == "optimal")
+                                                   and bool(d.get("drops_proven")) for d in solved),
             "fallbacks": sum(bool(d.get("fallback")) for d in self.decisions),
             "solve_wall_total_s": float(sum(walls)), "solve_wall_median_s": float(np.median(walls)) if walls else None,
             "solve_wall_max_s": float(max(walls)) if walls else None,

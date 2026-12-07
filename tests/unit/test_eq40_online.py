@@ -544,3 +544,56 @@ def test_online_controller_drives_the_cplex_adapter_with_a_tick_limit(congested,
     assert run.summary()["drops_total"] == reference.summary()["drops_total"]
     assert run.settings["solver"]["det_time_limit_ticks"] == 14_000.0
     assert run.settings["solver"]["mip_abs_gap"] == 0.0 and run.settings["solver"]["threads"] == 1
+
+
+# ---------------------------------------------------------------------------
+# 9. Interrupted solves: are the planned drops proven minimal? (rule of 7 December 2026)
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("margin, expected", [(0.5, True), (-0.5, False)])
+def test_an_interrupted_solve_proves_its_planned_drops_when_the_bound_clears_omega_d_minus_one(congested, margin,
+                                                                                              expected):
+    """Every solution with fewer drops has an objective of at most Omega*D - 1, so a bound above it rules them out."""
+
+    def interrupted(model):
+        best = om.solve_highs(model, mip_rel_gap=0.0)
+        planned = round(float(best.solution.d.sum()))
+        bound = model.instance.drop_weight * planned - 1 + margin
+        return _record("limit_feasible", best.objective, bound, best.solution)
+
+    run = eo.run_online(congested, eo.MilpPolicy(interrupted), steps=3, horizon=3, arrival_info="perfect")
+    assert all(not d["proven_optimal"] for d in run.decisions)
+    assert all(d["drops_proven"] is expected for d in run.decisions)
+    assert all(d["drop_weight"] == 1 + 3 * 5 and d["planned_drops"] >= 0 for d in run.decisions)
+    summary = run.summary()
+    assert summary["solves_interrupted"] == 3
+    assert summary["solves_interrupted_drops_proven"] == (3 if expected else 0)
+
+
+def test_a_proven_optimal_solve_also_proves_its_drops(congested):
+    run = eo.run_online(congested, eo.MilpPolicy(HIGHS), steps=2, horizon=3, arrival_info="perfect")
+    assert all(d["proven_optimal"] and d["drops_proven"] for d in run.decisions)
+    assert run.summary()["solves_interrupted"] == 0
+
+
+def test_modules_record_the_source_they_were_imported_from():
+    import hashlib
+    from pathlib import Path
+
+    from fl_downlink import eq40_online_experiments as ex
+
+    assert eo.SOURCE_SHA256 == hashlib.sha256(Path(eo.__file__).read_bytes()).hexdigest()
+    assert ex.stale_modules() == []
+
+
+def test_a_module_changed_on_disk_after_import_is_reported_stale(monkeypatch):
+    from fl_downlink import eq40_online_experiments as ex
+
+    monkeypatch.setattr(eo, "SOURCE_SHA256", "0" * 64)
+    assert ex.stale_modules() == ["fl_downlink.eq40_online"]
+
+
+def test_cplex_deterministic_limit_statuses_are_labelled_as_limits():
+    assert om._CPLEX_STATUS[131] == "limit_feasible"
+    assert om._CPLEX_STATUS[132] == "limit_no_solution"

@@ -57,7 +57,7 @@ def test_every_requested_stage_is_computed_and_verified(tmp_path):
                      "s5_sensitivity/execution=fill/runs.csv", "s5_sensitivity/channel_info=causal/runs.csv",
                      "verification.csv", "figures/20b_value_of_information.png"):
         assert (out / relative).is_file(), relative
-    assert all(result["checks"][key] for key in ("O1", "O2", "O3", "O4", "O5", "O6", "O7")), result["checks"]
+    assert all(result["checks"][key] for key in ("O1", "O2", "O3", "O4", "O5", "O6", "O7", "O8", "s0_rule")), result["checks"]
     assert "skipped" not in done.stdout
 
 

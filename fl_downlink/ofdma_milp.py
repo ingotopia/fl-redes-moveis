@@ -74,10 +74,12 @@ energy that the battery did not hold (see the microjoule regression tests).
 from __future__ import annotations
 
 import functools
+import hashlib
 import itertools
 import math
 import time
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Sequence
 
 import numpy as np
@@ -107,6 +109,10 @@ __all__ = [
     "trajectory",
     "verify_solution",
 ]
+
+# Fingerprint of the source this module was imported from: a notebook kernel that imported an older version
+# reports it as stale (fl_downlink.eq40_online_experiments.stale_modules).
+SOURCE_SHA256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 
 ROW_FAMILIES = (
     "40b", "40c", "40d", "40e", "40f.lower", "40f.upper", "40g", "40h", "40i", "40j",
@@ -1021,6 +1027,7 @@ CPLEX_INFINITY = 1e20  # cplex.infinity
 _CPLEX_STATUS = {
     101: "optimal", 102: "optimal_tolerance", 103: "infeasible", 107: "limit_feasible", 108: "limit_no_solution",
     111: "memory_limit_feasible", 112: "memory_limit_no_solution", 118: "unbounded", 119: "infeasible_or_unbounded",
+    131: "limit_feasible", 132: "limit_no_solution",  # deterministic time limit (dettimelimit), with / without incumbent
 }
 
 

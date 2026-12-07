@@ -46,10 +46,12 @@ __all__ = [
     "run_case",
     "run_matrix",
     "stage_cases",
+    "stale_modules",
     "verify_outputs",
     "write_outputs",
 ]
 
+SOURCE_SHA256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()  # see stale_modules
 DEFAULT_ONLINE_CONFIG = stage1.PROJECT_ROOT / "config" / "stage2" / "eq40_online_v1.json"
 REQUIRED_SECTIONS = ("schema", "version", "status", "protocol_frozen", "base_config", "timing", "energy", "traffic",
                      "policies", "horizons", "execution_rule", "channel_information", "runs", "stages",
@@ -73,6 +75,27 @@ _CASE_FIELDS = ("seed", "station", "start_tti", "steps", "packet_bits", "buffer_
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
+
+
+def stale_modules() -> list[str]:
+    """Modules whose source changed on disk after they were imported (a notebook kernel holding old code).
+
+    Each checked module stores ``SOURCE_SHA256`` when it is imported; a module
+    without it predates this check and is reported too.
+    """
+
+    import sys
+
+    names = ("fl_downlink.ofdma_milp", "fl_downlink.eq40_online", "fl_downlink.eq40_online_experiments")
+    stale = []
+    for name in names:
+        module = sys.modules.get(name)
+        if module is None:
+            continue
+        on_disk = hashlib.sha256(Path(module.__file__).read_bytes()).hexdigest()
+        if getattr(module, "SOURCE_SHA256", None) != on_disk:
+            stale.append(name)
+    return stale
 
 
 def load_online_config(path: Path | str | None = None) -> dict:

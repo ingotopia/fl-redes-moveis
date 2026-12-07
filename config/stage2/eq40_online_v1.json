@@ -1,9 +1,9 @@
 {
   "schema": "fl-redes-moveis/stage2-eq40-online/1",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "status": "draft - Phase A (notebook 20b); no packet size, buffer size or energy level is adopted before the analysis of the CPLEX pilot",
   "date": "2026-12-07",
-  "changes": ["1.0.1 (7 December 2026): stage 3 gets its own solver limits; nothing else changed"],
+  "changes": ["1.0.1 (7 December 2026): stage 3 gets its own solver limits; nothing else changed", "1.0.2 (7 December 2026): rule for solves stopped by the limit (solver_protocol.interrupted_solves), decided by the user after stage 0 of the first CPLEX run; the limits do not change"],
   "protocol_frozen": false,
   "scope": "Online (rolling-horizon) control with Eq. (40a)-(40p) unchanged: energy sufficiency, traffic and buffer stress, and the value of knowing future arrivals (no forecaster yet). Supervisor's revision of 6 December 2026.",
   "base_config": {
@@ -71,6 +71,15 @@
     "class": "protocol",
     "cplex": {"runtime": "IBM ILOG CPLEX 22.2.0.0 (academic)", "det_time_limit_ticks": 14000.0, "threads": 1, "parallel": "deterministic", "randomseed": 2026, "mipgap": 0.0, "absmipgap": 0.999, "note": "the same budget for every policy; about 10 s on the WSL2 machine (median 1,404 ticks/s in notebook 20), a ceiling, not an expected time. The objective of Eq. (40a) is an integer at every integer point (Omega, d and Q are integers), so an absolute gap below 1 already proves optimality (audit, decision D5)"},
     "highs": {"role": "development and cross-checks in the sandbox", "mip_rel_gap": 0.0, "time_limit_s": null, "note": "HiGHS has no deterministic limit; runs without a limit, so every solve is proven optimal or the run is reported as incomplete"},
-    "timing_caveat": "Solve times of seconds do not show feasibility within a 1 ms TTI; decision quality is evaluated in simulation, separately from timing."
+    "timing_caveat": "Solve times of seconds do not show feasibility within a 1 ms TTI; decision quality is evaluated in simulation, separately from timing.",
+    "interrupted_solves": {
+      "accept_if": "the best bound proves the incumbent's planned drops minimal: bound > Omega x planned drops - 1 (every solution with fewer drops has an objective of at most Omega x D - 1, because the backlog is below Omega); the incumbent is then executed, and the solve is counted and reported apart",
+      "stage0_gate": "stage 2 runs only if, for A0-H3 and B-H3, the median solve time is at most max_median_s, every interrupted solve has its drops proven and no solve ends without an incumbent",
+      "max_median_s": 2.0,
+      "max_fraction_per_policy": 0.02,
+      "fraction_applies_to": "every computed stage with at least 100 solves per policy (stage 2 and later; acceptance criterion O8); stage 0 has 20 solves per policy, where a single solve is already 5%",
+      "decided": "7 December 2026, by the user, after stage 0 of the first CPLEX run (20261207T042544Z-cplex): 79 of 80 solves proven optimal; one A0-H3 window (epoch 15) stopped at 14,014.7 ticks (10.4 s, 152,816 nodes) with objective 102 and bound 101 and no planned drops. The limit stays at 14,000 ticks.",
+      "previous_rule": "zero interrupted solves among A0-H3 and B-H3 (declared in notebook 20b before the first run)"
+    }
   }
 }
