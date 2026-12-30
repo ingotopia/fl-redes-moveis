@@ -160,7 +160,7 @@ The tests do not start Flower and do not need a CPLEX licence.
 
 ## Authors
 
-Indigo S. Tavares, Adrielly S. Maranduba and Juno V. Saraiva
+Indigo Santos Tavares, Adrielly Santos Maranduba and Juno Vitorino Saraiva
 
 Instituto Federal de Educação, Ciência e Tecnologia de Sergipe (IFS), Campus
 Lagarto, Brazil
