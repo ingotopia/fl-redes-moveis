@@ -1,129 +1,173 @@
-# Federated forecasting of downlink packet arrivals
+# Federated Packet Arrival Forecasting for OFDMA Resource Allocation
 
-Research code for **Stage I** of a study on forecasting packet arrivals to the
-downlink buffers of mobile base stations with horizontal federated learning.
-Three simulated base stations (BS1–BS3), each serving three users, train shared
-Ridge and multilayer-perceptron (MLP) forecasters with sample-weighted FedAvg
-(McMahan et al., 2017) in [Flower](https://flower.ai/). Arrivals are synthetic
-counts from linear and nonlinear Poisson INGARCH(1,1) processes, including
-gradual and abrupt changes of the traffic dynamics.
+Code, configuration and results of the paper *Evaluating Federated Packet
+Arrival Forecasting for OFDMA Resource Allocation Beyond Prediction Accuracy*.
 
-Stage I is complete: notebooks 01–16 hold the historical experiments,
-notebook 17 extends the forecasters to three transmission time intervals
-(TTIs), and notebook 18 provides the discrete buffer simulator on which the
-Stage II mixed-integer linear programme (MILP, IBM ILOG CPLEX) will act.
-Stage II has started: notebook 19 states the auxiliary buffer sub-model, and
-the supervisor's full Eq. (40) (OFDMA, MCS, channel gains, energy harvesting,
-battery and finite buffers) is implemented for the offline case in
-`fl_downlink/ofdma_milp.py`, verified with HiGHS and exhaustive enumeration,
-with CPLEX as the main solver
-([report](docs/eq40-implementation-report.md)). Notebook 20 runs the offline
-Eq. (40) experimental protocol: literature-grounded parameters in a versioned
-configuration ([parameters](docs/stage2-experimental-parameters.md)),
-consistency tests and exploratory runs. Notebook 21 (evaluation) is a
-structure only.
+Base stations (BSs) with finite buffers must decide how to share their resource
+blocks (RBs) before the next packets arrive. This project asks whether
+forecasting models trained with federated learning lead to fewer packet drops
+than models trained on local data only, when both feed the same allocation
+controller.
 
-> **Frozen protocol.** `pyproject.toml` and every file in `pytorchexample/`
-> are kept byte-identical to the versions that produced the historical
-> results. Notebooks 13, 14b and 15b hash those bytes to decide whether a
-> cached Flower run can be reused; editing them (even a comment) would make
-> those notebooks retrain on re-execution. New code lives in `fl_downlink/`.
-> `tests/integration/test_historical_provenance.py` fails if a frozen file
-> changes. Details: [docs/reproducibility.md](docs/reproducibility.md).
+## Main findings
+
+Change in packet drops relative to the local model, over 30 paired repetitions.
+Negative values mean fewer drops.
+
+| Forecasts used by the controller | Equal RBs | RBs proportional to traffic |
+|---|---:|---:|
+| FedAvg | +0.26% | **+7.20%** |
+| FedAvg without its bias | −0.18% | +0.16% |
+| Normalised FedAvg | −0.19% | +0.33% |
+| Local, calibrated with the controller | **−2.62%** | **−3.04%** |
+| Historical mean | +1.62% | +3.01% |
+| No forecasts | +0.39% | +4.90% |
+| Perfect forecast | −9.09% | −24.10% |
+
+- The effect of FedAvg on drops follows the **bias** that it introduces, not its
+  prediction error. Removing the bias removes the effect.
+- Calibrating the forecasts with the controller reduces drops, although the
+  prediction error increases.
+- These gains are limited to weakly predictable traffic. With large buffers,
+  the controller does as well without forecasts.
+
+## How it works
+
+1. **Training.** Each BS obtains a multilayer perceptron, trained either with
+   FedAvg across three BSs or on its own data for the same number of epochs.
+2. **Forecasting.** At the end of each transmission time interval (TTI), the BS
+   forecasts the arrivals of the next three TTIs for each user.
+3. **Allocation.** An integer linear programme assigns the RBs over this window,
+   minimising drops first and queued packets second. It is solved exactly by
+   enumeration, and only the decision for the next TTI is applied.
 
 ## Repository layout
 
-| Path | Content |
+| Path | Contents |
 |---|---|
-| `pytorchexample/` | Frozen Flower application: data generators (`data/`), Ridge and MLP models (`models/`), `task.py`, `client_app.py`, `server_app.py`, `metrics.py`. |
-| `fl_downlink/` | Stage I completion toolkit (configuration, provenance, checkpoints, audits, metrics, multi-step forecasting, buffer simulator, rolling-horizon loop, auxiliary MILP sub-model, the full Eq. (40) MILP with CPLEX and HiGHS adapters, the base-article parameter registry, the CPLEX runtime check, the Stage II scenario builder and experiment records, plotting style). |
-| `config/stage2/` | Versioned parameter configuration of the offline Eq. (40) experiments (draft, pending supervisor review). |
-| `notebooks/` | Experiments 01–16 (historical, documented, code and outputs unchanged), 17 (multi-step forecasting), 18 (buffer simulation), 19 (MILP formulation) and the structures of 20–21. Index: [docs/notebooks.md](docs/notebooks.md). |
-| `results/` | Historical outputs (checkpoints, metrics, logs; never edited) and new Stage I outputs in clearly named folders. Index: [results/README.md](results/README.md). |
-| `figures/` | Figures regenerated from stored results with the shared style. |
-| `scripts/` | Command-line tools: audits, provenance checks, environment check, CPLEX runtime check, Eq. (40) validation, figure regeneration. |
-| `tests/` | `unit/` (fast, no data) and `integration/` (read stored artefacts; no training). |
-| `provenance/` | SHA-256 manifests of historical artefacts and the recorded protocol digests. |
-| `requirements/` | Extra packages and the exact WSL2 environment record. |
-| `docs/` | Installation, running experiments, methodology, troubleshooting, reproducibility, Stage II preparation, the Stage II compliance audit, the Eq. (40) implementation report, the Stage II experimental parameters and the refactoring report. |
-| `smoke_test_fl.py`, `instalar_experimento_10.py` | Legacy root scripts kept because notebooks 06 and 10 execute them. |
+| `pytorchexample/` | Flower application: model, clients and server |
+| `fl_downlink/` | Traffic, channel, forecasting, controllers and analysis |
+| `fl_downlink/native/` | Exact enumeration in C, compiled on first use |
+| `config/stage2/` | Experiment designs, declared before the recorded runs |
+| `scripts/` | Command-line entry points |
+| `notebooks/` | Development history, from the traffic model to the first controllers |
+| `results/` | Stored outputs |
+| `tests/` | Unit and integration tests |
+| `docs/` | Installation, methodology and technical reports |
 
-## Technologies
+The results of the paper come from `scripts/stage2_scenarios.py`, with the design
+in `config/stage2/eq40_scenarios_v1.json`. The other experiments are earlier
+stages. Some of them, and part of `docs/`, use a previous formulation with energy
+harvesting and a battery, which the paper does not include. The prefix `eq40`
+refers to that formulation.
 
-Python 3.11 in a `uv`-managed virtual environment on Ubuntu (WSL2), Flower 1.40
-with the Ray-based simulation engine, PyTorch 2.10 (CPU), NumPy, SciPy,
-scikit-learn, pandas and Matplotlib. Exact versions:
-[requirements/wsl2-environment-2026-11-23.txt](requirements/wsl2-environment-2026-11-23.txt).
+## Installation
 
-## Quick start (Ubuntu / WSL2)
+The reference environment is Ubuntu on WSL2 with Python 3.11. The full
+instructions are in [docs/installation.md](docs/installation.md).
 
 ```bash
-cd ~/fl-redes-moveis
-source .venv/bin/activate                        # environment from docs/installation.md
-uv pip install -r requirements/stage1-extras.txt # pandas, matplotlib, ipykernel, pytest
-python scripts/check_environment.py              # versions + frozen-protocol digests
-python -m pytest                                 # unit and integration tests (no training)
-python scripts/audit_flower_runs.py              # read-only Flower participation audit
+sudo apt install -y git gcc curl
+curl -LsSf https://astral.sh/uv/install.sh | sh
+source ~/.bashrc
+
+git clone https://github.com/USUARIO/REPOSITORIO.git
+cd REPOSITORIO
+uv venv --python 3.11 .venv
+source .venv/bin/activate
+uv pip install torch --index-url https://download.pytorch.org/whl/cpu
+uv pip install -e .
+uv pip install -r requirements/stage1-extras.txt
 ```
 
-Do **not** run `uv sync` in this stage: it removes packages that are not
-declared in the frozen `pyproject.toml` (pandas, Matplotlib, ipykernel,
-pytest). Use `uv run --no-sync ...` or the activated environment.
+IBM ILOG CPLEX is optional. It is only used to check the enumeration.
 
-Quick checks versus full experiments, Flower commands and recovery of
-interrupted runs: [docs/running-experiments.md](docs/running-experiments.md).
+## Reproducing the results
 
-## Main findings so far (validation data only; the test partition is untouched)
+### From the stored outputs
 
-* One-step validation MAE (seed 42): the training-fitted INGARCH benchmark
-  (1.465 packets/TTI) remains ahead of Ridge FedAvg (1.567) and MLP FedAvg
-  (1.585); see notebook 08.
-* Under nonlinear feedback (γ = 0.90) the mean Flower ranking reverses (MLP
-  1.552 vs Ridge 1.571 over five seeds; the paired change favoured the MLP in
-  every seed), yet both remain above the nonlinear INGARCH benchmark (1.467);
-  see notebooks 10–13.
-* Federated updates after an abrupt change gave the MLP an additional MAE
-  reduction of +0.024 packets relative to a matched stationary control
-  (95 % CI 0.006–0.042, five seeds; notebook 16).
-* Three TTIs ahead (notebook 17, recursive forecasts from the stored
-  checkpoints) every dynamic forecaster loses accuracy: from h = 1 to h = 3
-  the MAE rises by 7–12 % for INGARCH and 15–19 % for the updated MLP.
-  INGARCH stays best at every horizon, and at h = 3 the per-user historical
-  mean beats both federated models in all three scenarios. The shared
-  models' recursions drift towards the federation-wide traffic level
-  (about 3.9 packets/TTI), so their forecasts become biased by station
-  (updated MLP at h = 3: about +1.1 packets/TTI in BS1 and −1.3 in BS3).
-* The buffer simulator for Stage II (notebook 18) satisfies its constraints
-  exactly in 1,920 runs. At the same mean load the project's INGARCH traffic
-  loses about 2–2.7 times as many packets as Poisson traffic with small
-  buffers (ρ = 0.95), and the abrupt change raises losses from 6.2 % to
-  9.4 % without changing the mean load; simple scheduling rules differ more
-  in which user loses packets than in the total.
-* The Stage II MILP (notebook 19) reproduces the simulator exactly. That
-  holds on 300 random plans, and on every one of 262,584 integer points of
-  small instances once tail drop is linearised with binary variables;
-  without them the optimiser plans physically impossible drops. Equal
-  weights on drops and occupancy are not a lexicographic objective, whereas
-  the weight $w_d = w_q(H\sum_u B_u + 1)$ is, for integer forecasts.
+This command rebuilds the tables from the stored drop counts in a few seconds,
+without training any model:
 
-All numbers are exploratory (five synthetic seeds); limitations are discussed
-in each notebook and in [docs/methodology.md](docs/methodology.md).
+```bash
+python scripts/stage2_scenarios.py report
+```
 
-## Documentation
+### From scratch
 
-* [Installation (Ubuntu / WSL2, Python 3.11, uv)](docs/installation.md)
-* [Running experiments](docs/running-experiments.md)
-* [Methodology](docs/methodology.md)
-* [Troubleshooting (Flower, Ray, Windows history)](docs/troubleshooting.md)
-* [Reproducibility and provenance](docs/reproducibility.md)
-* [Notebook index](docs/notebooks.md)
-* [Preparation of Stage II (MILP with CPLEX)](docs/next-stage-milp.md)
-* [Technical report of the Stage I refactoring](docs/refactoring-report.md)
-* [MILP formulation of predictive buffer management](docs/milp-formulation.md)
-* [Report of the Stage II formulation work (notebooks 19–21)](docs/stage2-formulation-report.md)
+One scenario uses public measurements of three LTE base stations in Barcelona.
+Download them next to this repository first:
 
-## Licence
+```bash
+git clone https://github.com/vperifan/Federated-Time-Series-Forecasting.git ../Federated-Time-Series-Forecasting
+git -C ../Federated-Time-Series-Forecasting checkout 51b5e46cd60e5893f7e58a14ec500d0623a74f71
+```
 
-Research software; all rights reserved (see `LICENSE`). The INGARCH simulator
-and estimator are adapted from Diogo Ribeiro's *count-time-series* project
-(Apache-2.0); the attribution is kept in `pytorchexample/data/ingarch.py`.
+Then run every experiment into a new folder:
+
+```bash
+python scripts/stage2_scenarios.py all --out results/my_run              # with CPLEX
+python scripts/stage2_scenarios.py all --out results/my_run --skip-check # without CPLEX
+```
+
+The complete run took less than three hours on an Intel Core i7-1355U. If it is
+interrupted, the same command continues from what is finished. Use `--jobs` to
+set the number of processes and `--seeds` to run only some repetitions.
+
+Retraining may change the last digits of the model parameters from one processor
+to another, so small differences in the drop counts are expected.
+
+### Where each result is
+
+All files are in `results/eq40_scenarios/`.
+
+| Result in the paper | File |
+|---|---|
+| Comparison of the strategies | `report.txt`, blocks `main` |
+| Effect of the bias | `report.txt`, rows `fedavg - bias` and `local + bias` |
+| Constants added to the forecasts | `curve/main/synthetic/` |
+| Results per base station | `stations.csv` |
+| Limits of the results | `report.txt`, blocks `predictability`, `measured`, `longer window`, `large buffers` and `next TTI` |
+| Transmission power and known channel | `report.txt`, blocks `low power` and `known channel` |
+| Check against CPLEX and decision times | `verification/` |
+
+In `report.txt`, the column `fewer than local %` has the opposite sign of the
+paper: positive values mean fewer drops.
+
+## Random seeds
+
+Every experiment uses the same 30 dataset seeds. The second group had not been
+used in any test before the design was declared.
+
+| Group | Seeds |
+|---|---|
+| First | 7, 42, 123, 202, 777, 311, 418, 529, 634, 850, 956, 1061, 1168, 1285, 1391 |
+| Confirmation | 3011, 3019, 3023, 3037, 3041, 3049, 3061, 3067, 3079, 3083, 3089, 3109, 3119, 3121, 3137 |
+
+For the synthetic traffic, the FedAvg models of seeds 7, 42, 123, 202 and 777 were
+trained with Flower. All other models were trained in process, with the same
+client step, sample order and weighted average. On those five seeds, the
+in-process FedAvg reproduced the forecasts of the Flower models to within 0.05
+packets.
+
+## Tests
+
+```bash
+python -m pytest tests/unit
+```
+
+The tests do not start Flower and do not need a CPLEX licence.
+
+## Authors
+
+Indigo S. Tavares, Adrielly S. Maranduba and Juno V. Saraiva
+
+Instituto Federal de Educação, Ciência e Tecnologia de Sergipe (IFS), Campus
+Lagarto, Brazil
+
+## Licence and acknowledgements
+
+See [LICENSE](LICENSE). The Flower application was adapted from the PyTorch
+quickstart example of [Flower](https://flower.ai). The Barcelona measurements
+belong to their authors (Perifanis et al., *Computer Networks*, 2023) and are not
+redistributed here.
